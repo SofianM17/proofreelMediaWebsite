@@ -53,21 +53,9 @@ export function initFaq(): void {
     select(tabs[next], true);
   });
 
-  // Reserve the height of the tallest topic with its longest answer open, so switching tabs or opening a
-  // question never moves the content below. Closed rows are measured from their summaries; answers are
-  // measured from off-screen copies, because a closed <details> lays nothing out.
+  // Reserve the height of the tallest topic with its questions closed, so switching tabs never moves the content
+  // below. Opening a question still grows the list, as a <details> should.
   const reserve = () => {
-    panel.style.minHeight = '';
-    const probe = document.createElement('div');
-    probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText = `position:absolute;visibility:hidden;display:flow-root;width:${panel.clientWidth}px`;
-    panel.append(probe);
-    const answerH = (item: HTMLDetailsElement) => {
-      const a = item.querySelector('.faq__a');
-      if (!a) return 0;
-      probe.replaceChildren(a.cloneNode(true));
-      return probe.offsetHeight;
-    };
     const rowH = (item: HTMLDetailsElement) => {
       const q = item.querySelector('summary');
       const cs = getComputedStyle(item);
@@ -86,11 +74,9 @@ export function initFaq(): void {
     let max = 0;
     for (const tab of tabs) {
       const group = items.filter((i) => i.dataset.topic === tab.dataset.topic);
-      const rows = group.reduce((h, i) => h + rowH(i), edge);
-      max = Math.max(max, rows + Math.max(0, ...group.map(answerH)));
+      max = Math.max(max, group.reduce((h, i) => h + rowH(i), edge));
     }
     items.forEach((i, k) => (i.hidden = wasHidden[k]!));
-    probe.remove();
     panel.style.minHeight = `${Math.ceil(max)}px`;
   };
 
