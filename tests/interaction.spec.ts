@@ -157,3 +157,24 @@ test('workers.dev and pages.dev copies are noindex', async () => {
     expect(headers).toContain(`${host}\n  X-Robots-Tag: noindex`);
   }
 });
+
+test('section headings reveal once on scroll, never under reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const faq = page.locator('#faq-h');
+  if (await reducedMotion(page)) {
+    await expect(page.locator('[data-reveal]')).toHaveCount(0);
+    return;
+  }
+  await expect(faq).toHaveAttribute('data-reveal', '');
+  await expect(faq).not.toHaveClass(/is-in/);
+  await faq.scrollIntoViewIfNeeded();
+  await expect(faq).toHaveClass(/is-in/);
+});
+
+test('every work stat counts up to its real value', async ({ page }) => {
+  await page.goto('/');
+  const stats = page.locator('[data-stats] [data-count]');
+  await expect(stats).toHaveCount(3);
+  await stats.first().scrollIntoViewIfNeeded();
+  await expect(stats).toHaveText(['30+', '5+', '5x'], { timeout: 4000 });
+});

@@ -17,6 +17,7 @@
 
   /* Brand colours */
   --color-record-red: #ff4b33;
+  --color-record-red-bright: #ff8a78;
   --color-cornflower: #84acfb;
   --color-blush: #f7d5d0;
 
@@ -73,6 +74,7 @@
   --duration-drop: 620ms;
   --duration-crossfade: 700ms;
   --duration-swap: 350ms;
+  --duration-reveal: 500ms;
   --duration-roll: 800ms;
   --duration-count: 500ms;
   --duration-tally: 1.6s;

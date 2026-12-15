@@ -14,6 +14,8 @@
   /* Glows (decorative light behind sections, matched to the canvas) */
   --color-glow-rec: color-mix(in srgb, var(--color-record-red) 22%, transparent);
   --color-glow-rec-soft: color-mix(in srgb, var(--color-record-red) 7%, transparent);
+  --color-glow-rec-ring: color-mix(in srgb, var(--color-record-red) 16%, transparent);
+  --color-glow-rec-strong: color-mix(in srgb, var(--color-record-red) 60%, transparent);
   --color-glow-primary: color-mix(in srgb, var(--color-cornflower) 20%, transparent);
   --color-glow-primary-soft: color-mix(in srgb, var(--color-cornflower) 14%, transparent);
   --color-glow-primary-faint: color-mix(in srgb, var(--color-cornflower) 12%, transparent);
@@ -63,6 +65,7 @@
 
   /* Accents */
   --color-accent-rec: var(--color-record-red);
+  --color-accent-rec-bright: var(--color-record-red-bright);
   --color-accent-primary: var(--color-cornflower);
   --color-accent-warm: var(--color-blush);
   --color-focus-ring: var(--color-cornflower);
@@ -151,6 +154,7 @@
   --motion-ease-pop: var(--ease-pop);
   --motion-ease-tally: var(--ease-tally);
   --motion-swap: var(--duration-swap);
+  --motion-reveal: var(--duration-reveal);
   --motion-roll: var(--duration-roll);
   --motion-count: var(--duration-count);
   --motion-tally: var(--duration-tally);
@@ -166,6 +170,7 @@
     --duration-drop: 0.01ms;
     --duration-crossfade: 0.01ms;
     --motion-swap: 0.01ms;
+    --motion-reveal: 0.01ms;
     --motion-roll: 0.01ms;
     --motion-count: 0.01ms;
     --motion-tally: 0.01ms;

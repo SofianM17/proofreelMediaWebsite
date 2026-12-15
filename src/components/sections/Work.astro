@@ -1,7 +1,7 @@
 ---
 import ReelTile from '../ReelTile.astro';
 import { baseline, reels, workStats } from '../../content/work';
-// Counts like "30+" count up from 0 when they scroll into view (src/scripts/count-up.ts); "5x" stays as it is.
+// Every stat counts up when it scrolls into view (src/scripts/count-up.ts): "30+" and "5+" from 0, "5x" from 1x.
 ---
 <section id="work" class="section section--raised" aria-labelledby="work-h">
   <div class="section__inner work">
@@ -18,7 +18,7 @@ import { baseline, reels, workStats } from '../../content/work';
         workStats.map((stat) => (
           <li class="work__stat">
             <span class:list={['t-number', stat.accent && 'work__stat-value--rec']}>
-              <span aria-hidden="true" data-count={/^\d+\+$/.test(stat.value) ? '' : undefined}>
+              <span aria-hidden="true" data-count={stat.value.endsWith('x') ? '1' : '0'}>
                 {stat.value}
               </span>
               <span class="sr-only">{stat.spoken}</span>

@@ -18,6 +18,27 @@
   );
 }
 
+/* Heading reveal (src/scripts/reveal.ts): a section heading rises from behind its own bottom edge, once, as it
+   scrolls in. The script marks only headings that start below the fold, and only with JS and motion allowed, so
+   without either nothing is ever hidden. The clip reaches 0.3em past the box so italics and descenders stay whole. */
+@media (--motion-ok) {
+  .t-h2[data-reveal] {
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+    transition:
+      clip-path var(--motion-reveal) var(--motion-ease-pop),
+      transform var(--motion-reveal) var(--motion-ease-pop);
+  }
+
+  .t-h2[data-reveal]:not(.is-in) {
+    clip-path: inset(-0.3em -0.3em calc(100% + 0.3em) -0.3em);
+    transform: translateY(32px);
+  }
+
+  .t-h2[data-reveal='instant'] {
+    transition: none;
+  }
+}
+
 /* Section rhythm shared by every page: 120px on desktop, 72px on phones, 20px phone gutters. */
 .section {
   position: relative;

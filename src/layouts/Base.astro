@@ -76,5 +76,9 @@ const jsonLd = graph([organization(), website(), ...schema]);
       <slot />
     </main>
     {!minimal && <Footer variant={footer} />}
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      initReveal();
+    </script>
   </body>
 </html>

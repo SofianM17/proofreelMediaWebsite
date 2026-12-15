@@ -1,7 +1,7 @@
 import { breakpoints } from '../styles/tokens/breakpoints';
 
 /**
- * Work stats count up once, from 0, when 40% of the row is in view (1.4 s, ease-out). The numbers are aria-hidden
+ * Work stats count up once (from data-count: 0, or 1 for a multiple like 5x), when 40% of the row is in view (1.4 s, ease-out). The numbers are aria-hidden
  * (screen readers get the sr-only spoken value), and without JS or with reduced motion the final numbers just show.
  */
 export function initCountUp(): void {
@@ -12,11 +12,11 @@ export function initCountUp(): void {
     const text = (el.textContent ?? '').trim();
     const to = parseInt(text, 10);
     const suffix = text.slice(String(to).length);
-    return { el, to, suffix };
+    return { el, from: Number(el.dataset.count) || 0, to, suffix };
   });
 
   const render = (k: number) => {
-    for (const t of targets) t.el.textContent = `${Math.round(t.to * k)}${t.suffix}`;
+    for (const t of targets) t.el.textContent = `${Math.round(t.from + (t.to - t.from) * k)}${t.suffix}`;
   };
 
   // Only zero the numbers if the row is still below the fold, so nobody sees a number drop to 0.
