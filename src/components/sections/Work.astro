@@ -1,0 +1,127 @@
+---
+import ReelTile from '../ReelTile.astro';
+import { baseline, reels, workStats } from '../../content/work';
+---
+<section id="work" class="section section--raised" aria-labelledby="work-h">
+  <div class="section__inner work">
+    <div class="work__head">
+      <div class="work__title">
+        <p class="t-label">{baseline.brand} · {baseline.credit}</p>
+        <h2 id="work-h" class="t-h2">Selected <em>proof</em></h2>
+      </div>
+      <a class="work__more t-action" href={baseline.caseStudyPath}>Read the {baseline.brand} story →</a>
+    </div>
+
+    <ul class="work__stats" role="list">
+      {
+        workStats.map((stat) => (
+          <li class="work__stat">
+            <span class:list={['t-number', stat.accent && 'work__stat-value--rec']}>
+              <span aria-hidden="true">{stat.value}</span>
+              <span class="sr-only">{stat.spoken}</span>
+            </span>
+            <span class="t-label">{stat.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <ul class="work__reels" role="list" aria-label={`${baseline.brand} reels`}>
+      {
+        reels.slice(0, 4).map((reel, i) => (
+          <li>
+            <ReelTile reel={reel} index={i} href={baseline.caseStudyPath} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work {
+    gap: var(--space-12);
+  }
+
+  .work__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-6);
+  }
+
+  .work__title {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .work__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    text-decoration: none;
+  }
+
+  .work__more:focus-visible {
+    border-radius: var(--radius-1);
+  }
+
+  .work__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-6);
+    padding: 28px 0;
+    list-style: none;
+    border-block: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .work__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .work__stat-value--rec {
+    color: var(--color-accent-rec);
+  }
+
+  .work__reels {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (--phone) {
+    .work__stats {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    /* A swipeable row on phones: native scroll and snap, no script. */
+    .work__reels {
+      display: flex;
+      gap: var(--space-4);
+      margin-inline: calc(-1 * var(--space-5));
+      padding-inline: var(--space-5);
+      padding-block-end: var(--space-1);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--space-5);
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .work__reels::-webkit-scrollbar {
+      display: none;
+    }
+
+    .work__reels > li {
+      flex: 0 0 220px;
+      scroll-snap-align: start;
+    }
+  }
+</style>

@@ -1,0 +1,29 @@
+/* Section rhythm shared by every page: 120px on desktop, 72px on phones, 20px phone gutters. */
+.section {
+  position: relative;
+  padding: var(--layout-section-pad) var(--layout-gutter);
+}
+
+.section--raised {
+  background-color: var(--color-surface-section);
+}
+
+.section__inner {
+  position: relative;
+  max-width: var(--layout-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.section__head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (--phone) {
+  .section {
+    padding-inline: var(--space-5);
+  }
+}

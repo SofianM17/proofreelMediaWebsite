@@ -1,0 +1,12 @@
+{
+  // Static Astro site served as Worker static assets. Workers Builds runs `npm run build`, then deploys dist/.
+  "name": "proofreelmediawebsite",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Serve dist/404.html with a 404 status for unknown paths.
+    "not_found_handling": "404-page"
+  },
+  // Required by `npx wrangler preview` (the Workers Builds preview command). Empty: previews use the settings above.
+  "previews": {}
+}

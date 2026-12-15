@@ -1,0 +1,86 @@
+---
+import Button from '../Button.astro';
+import { site } from '../../lib/site';
+---
+<section id="contact" class="section section--raised cta" aria-labelledby="contact-h">
+  <div class="cta__scrim" aria-hidden="true"></div>
+  <svg class="cta__waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 400" preserveAspectRatio="none">
+    <path class="cta__wave" d="M-20 352 C 300 318, 600 392, 900 346 S 1300 320, 1460 340"></path>
+    <path class="cta__wave" d="M-20 364 C 320 330, 620 402, 920 358 S 1320 332, 1460 352"></path>
+    <path class="cta__wave cta__wave--rec" d="M-20 376 C 340 342, 640 412, 940 370 S 1340 344, 1460 364"></path>
+  </svg>
+  <div class="cta__inner">
+    <h2 id="contact-h" class="t-h2">Tell us who you want to <em>reach</em>.</h2>
+    <p class="t-lead cta__muted">We'll show you what your reels would say to them.</p>
+    <Button href={site.bookingUrl} size="lg">Book a call</Button>
+    <p class="t-small">
+      A free 20-minute call to see if reels fit. Prefer email? <a class="cta__mail" href={`mailto:${site.email}`}
+        >{site.email}</a
+      >
+    </p>
+  </div>
+</section>
+
+<style>
+  .cta {
+    overflow: hidden;
+    padding-block: 140px;
+  }
+
+  .cta__scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 46% 52% at 50% 50%, color-mix(in srgb, var(--color-surface-page) 50%, transparent), transparent);
+    pointer-events: none;
+  }
+
+  .cta__waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0.35;
+  }
+
+  .cta__wave {
+    fill: none;
+    stroke: var(--color-accent-primary);
+    stroke-width: 1;
+  }
+
+  .cta__wave--rec {
+    stroke: var(--color-accent-rec);
+  }
+
+  .cta__inner {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    text-align: center;
+  }
+
+  .cta__muted {
+    color: var(--color-text-muted);
+  }
+
+  .cta__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+  }
+
+  @media (--phone) {
+    .cta {
+      padding-block: 88px;
+    }
+
+    .cta__waves {
+      display: none;
+    }
+  }
+</style>

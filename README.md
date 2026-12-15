@@ -26,14 +26,16 @@ Static marketing site for [proofreelmedia.ca](https://proofreelmedia.ca), built 
 ```
 src/
   styles/tokens/   primitives.css (raw values) -> semantic.css (roles) -> breakpoints.css
-  styles/          fonts.css (generated), base.css, type.css, global.css
-  components/      Logo, Header, Footer, SkipLink
+  styles/          fonts.css (generated), base.css, type.css, layout.css, global.css
+  content/         copy as typed data: pricing, faq, niches, services, about, work, nav
+  components/      Logo, LogoIcon, Header, Footer, SkipLink, Button, PlayMark, ReelTile
+  components/sections/  one file per landing section (Hero, Work, WhoWeWorkWith, Services, Pricing, About, Faq, ClosingCta)
   layouts/Base.astro   head, SEO/OG tags, JSON-LD, page shell
   lib/             site.ts (business facts), schema.ts, seo.ts
-  pages/           index.astro, 404.astro
+  pages/           index.astro, work/baseline-energy.astro, 404.astro
 public/            fonts/, og/, favicon.svg, robots.txt, _headers
 scripts/           build-fonts.py, og/ (OG image renderer)
-tests/             a11y.spec.ts, smoke.spec.ts
+tests/             a11y.spec.ts, smoke.spec.ts, pages.spec.ts (JS-off checks)
 ```
 
 ## Design tokens

@@ -1,0 +1,132 @@
+---
+/**
+ * Action button (Archivo caps). A link styled as a pill, with the record dot that drops in on hover and focus.
+ * Works the same without JS: the motion is CSS only and collapses under reduced motion.
+ */
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ghost' | 'quiet';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { href, variant = 'primary', size = 'md', class: className } = Astro.props;
+---
+<a href={href} class:list={['btn', 't-action', `btn--${variant}`, `btn--${size}`, className]}>
+  <i class="btn__rec" aria-hidden="true"></i><span class="btn__label"><slot /></span>
+</a>
+
+<style>
+  .btn {
+    --pad: 26px;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 var(--pad);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--motion-base) var(--motion-ease),
+      background-color var(--motion-base) var(--motion-ease),
+      border-color var(--motion-base) var(--motion-ease);
+  }
+
+  .btn--sm {
+    min-height: var(--tap-target);
+  }
+
+  .btn--lg {
+    --pad: 34px;
+
+    min-height: 56px;
+  }
+
+  .btn--primary {
+    background-color: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+  }
+
+  .btn--primary:hover,
+  .btn--primary:focus-visible {
+    background-color: var(--color-button-primary-hover-bg);
+    color: var(--color-button-primary-text);
+  }
+
+  .btn--ghost {
+    border: var(--border-hairline) solid var(--color-text-body);
+    color: var(--color-text-body);
+  }
+
+  .btn--quiet {
+    border: var(--border-hairline) solid var(--color-line-strong);
+    color: var(--color-text-body);
+  }
+
+  .btn--ghost:hover,
+  .btn--ghost:focus-visible,
+  .btn--quiet:hover,
+  .btn--quiet:focus-visible {
+    color: var(--color-text-body);
+    border-color: var(--color-text-body);
+  }
+
+  .btn__label {
+    display: inline-block;
+    transition: transform var(--motion-slow) var(--motion-ease);
+  }
+
+  .btn__rec {
+    position: absolute;
+    left: calc(var(--pad) - 10px);
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-rec);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn:hover .btn__rec,
+  .btn:focus-visible .btn__rec {
+    animation: recdrop var(--duration-drop) cubic-bezier(0.3, 0, 0.4, 1) forwards;
+  }
+
+  .btn:hover .btn__label,
+  .btn:focus-visible .btn__label {
+    transform: translateX(6px);
+  }
+
+  @keyframes recdrop {
+    0% {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    45% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    65% {
+      transform: translateY(-5px);
+    }
+
+    82% {
+      transform: translateY(0);
+    }
+
+    92% {
+      transform: translateY(-1.5px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

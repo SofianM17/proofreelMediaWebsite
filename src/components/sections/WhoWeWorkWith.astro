@@ -1,0 +1,114 @@
+---
+import { niches } from '../../content/niches';
+---
+<section id="who" class="section who" aria-labelledby="who-h">
+  <div class="who__glow" aria-hidden="true"></div>
+  <div class="section__inner who__inner">
+    <div class="section__head who__head">
+      <p class="t-label">Who we work with</p>
+      <h2 id="who-h" class="t-h2">Built for businesses where <em>trust</em> closes the sale.</h2>
+      <p class="t-lead who__lead">
+        People choose a dentist, a lawyer or a contractor they feel they already know. Reels let them meet you first.
+      </p>
+    </div>
+    <ul class="who__grid" role="list">
+      {
+        niches.map((niche) => (
+          <li class="niche">
+            <span class:list={['t-label', niche.proven && 'niche__tag--rec']}>
+              <span aria-hidden="true">● </span>
+              {niche.tag}
+            </span>
+            <h3 class="t-h3">{niche.title}</h3>
+            <p class="t-body niche__body">{niche.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .who {
+    overflow: clip;
+  }
+
+  .who__glow {
+    position: absolute;
+    left: -160px;
+    bottom: -320px;
+    width: 640px;
+    height: 640px;
+    border-radius: var(--radius-round);
+    background: radial-gradient(circle, var(--color-glow-warm), transparent 65%);
+    pointer-events: none;
+  }
+
+  .who__inner {
+    gap: var(--space-12);
+  }
+
+  .who__head {
+    max-width: 820px;
+  }
+
+  .who__lead,
+  .niche__body {
+    color: var(--color-text-muted);
+  }
+
+  .who__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .niche {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 30px;
+    background-color: var(--color-surface-section);
+    border: var(--border-hairline) solid var(--color-line-subtle);
+    border-radius: var(--radius-3);
+    transition: border-color var(--motion-slow) var(--motion-ease);
+  }
+
+  .niche::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-behind);
+    border-radius: inherit;
+    background: radial-gradient(circle at 80% 0%, var(--color-glow-primary-soft), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--motion-slow) var(--motion-ease);
+    pointer-events: none;
+  }
+
+  .niche:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .niche:hover::before {
+    opacity: 1;
+  }
+
+  .niche__tag--rec {
+    color: var(--color-accent-rec);
+  }
+
+  @media (--phone) {
+    .niche {
+      padding: var(--space-6);
+    }
+
+    .who__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

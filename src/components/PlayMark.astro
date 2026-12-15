@@ -1,0 +1,50 @@
+---
+/**
+ * The hero's Play-P mark as a still poster: the flat mark with its red record dot.
+ * Phase 4 loads the 3D version on top of this; this still stays as the no-JS and reduced-motion view.
+ */
+---
+<div class="mark" role="img" aria-label="ProofReel Play-P mark with a red record dot">
+  <svg class="mark__p" width="200" height="323" viewBox="0 0 52 84" aria-hidden="true" focusable="false">
+    <path fill="currentColor" fill-rule="evenodd" d="M0 0H23.5A28 28 0 0 1 23.5 56H15V84H0ZM15 14L36.5 28L15 42Z"></path>
+  </svg>
+  <span class="mark__dot" aria-hidden="true"></span>
+  <span class="mark__shadow" aria-hidden="true"></span>
+</div>
+
+<style>
+  .mark {
+    position: relative;
+    width: 300px;
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mark__p {
+    color: var(--color-text-body);
+    filter: drop-shadow(18px 22px 0 var(--color-surface-section)) drop-shadow(0 30px 40px rgb(0 0 0 / 60%));
+  }
+
+  .mark__dot {
+    position: absolute;
+    right: 34px;
+    bottom: 120px;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-rec);
+    box-shadow: 0 18px 30px var(--color-shadow-rec);
+  }
+
+  .mark__shadow {
+    position: absolute;
+    right: 30px;
+    bottom: 96px;
+    width: 50px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background-color: rgb(0 0 0 / 50%);
+  }
+</style>

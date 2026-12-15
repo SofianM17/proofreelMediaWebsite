@@ -1,0 +1,96 @@
+---
+/**
+ * A reel poster that links to the case study. Phase 4 swaps the stand-in colour for the real WebP poster and opens
+ * the player instead; without JS it stays a link.
+ */
+import { reelLabel, type Reel } from '../content/work';
+
+interface Props {
+  reel: Reel;
+  index: number;
+  href?: string;
+}
+const { reel, index, href } = Astro.props;
+const label = reelLabel(reel, index);
+const Tag = href ? 'a' : 'div';
+---
+<Tag class="reel" href={href}>
+  <span class:list={['reel__poster', `reel__poster--${reel.tone}`]}>
+    <span class="reel__play" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" focusable="false"><path d="M3 1.5L12 7L3 12.5Z"></path></svg>
+    </span>
+  </span>
+  <span class:list={['reel__cap', 't-body', !reel.caption && 'reel__cap--plain']}>{label}</span>
+</Tag>
+
+<style>
+  .reel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--color-text-body);
+    text-decoration: none;
+  }
+
+  a.reel:focus-visible {
+    outline: none;
+  }
+
+  a.reel:hover {
+    color: var(--color-text-body);
+  }
+
+  .reel__poster {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    border-radius: calc(var(--radius-2) + var(--radius-1));
+    transition: transform var(--motion-slow) var(--motion-ease);
+  }
+
+  a.reel:hover .reel__poster {
+    transform: translateY(-4px);
+  }
+
+  a.reel:focus-visible .reel__poster {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: 5px;
+  }
+
+  .reel__poster--1 {
+    background-color: var(--color-poster-1);
+  }
+
+  .reel__poster--2 {
+    background-color: var(--color-poster-2);
+  }
+
+  .reel__poster--3 {
+    background-color: var(--color-poster-3);
+  }
+
+  .reel__poster--4 {
+    background-color: var(--color-poster-4);
+  }
+
+  .reel__play {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-round);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-surface-page);
+  }
+
+  .reel__play path {
+    fill: var(--color-text-body);
+  }
+
+  .reel__cap--plain {
+    color: var(--color-text-muted);
+  }
+</style>
