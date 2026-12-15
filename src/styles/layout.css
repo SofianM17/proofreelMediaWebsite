@@ -1,3 +1,23 @@
+/* Orbs: the soft lights behind sections. Each sets only its size, position and background-color. The colour is
+   faded by an eased mask that reaches zero at the box's edge (closest-side), so the light never meets the box or
+   its section's clip as a hard line; the grain dithers the 8-bit steps a fade this dark would show as bands. */
+.orb {
+  position: absolute;
+  pointer-events: none;
+  background-image: var(--texture-grain);
+  mask-image: radial-gradient(
+    closest-side,
+    var(--color-black) 0%,
+    color-mix(in srgb, var(--color-black) 85%, transparent) 15%,
+    color-mix(in srgb, var(--color-black) 62%, transparent) 30%,
+    color-mix(in srgb, var(--color-black) 40%, transparent) 45%,
+    color-mix(in srgb, var(--color-black) 22%, transparent) 60%,
+    color-mix(in srgb, var(--color-black) 9%, transparent) 75%,
+    color-mix(in srgb, var(--color-black) 3%, transparent) 88%,
+    transparent 100%
+  );
+}
+
 /* Section rhythm shared by every page: 120px on desktop, 72px on phones, 20px phone gutters. */
 .section {
   position: relative;

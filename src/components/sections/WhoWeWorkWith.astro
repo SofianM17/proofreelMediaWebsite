@@ -2,7 +2,7 @@
 import { niches } from '../../content/niches';
 ---
 <section id="who" class="section who" aria-labelledby="who-h">
-  <div class="who__glow" aria-hidden="true"></div>
+  <div class="orb who__glow" aria-hidden="true"></div>
   <div class="section__inner who__inner">
     <div class="section__head who__head">
       <p class="t-label">Who we work with</p>
@@ -33,18 +33,13 @@ import { niches } from '../../content/niches';
     overflow: clip;
   }
 
+  /* Bottom-aligned inside the section: the light fades to nothing at the box edge, so the clip never shows. */
   .who__glow {
-    position: absolute;
-    left: -160px;
-
-    /* Sits fully inside the section (the visible light is 65% of the 320px radius), so its edge never
-       meets the section's clip. */
-    bottom: -100px;
-    width: 640px;
-    height: 640px;
-    background: var(--texture-grain), radial-gradient(circle, var(--color-glow-warm), transparent 65%);
-    mask-image: radial-gradient(circle, var(--color-surface-page) 30%, transparent 65%);
-    pointer-events: none;
+    left: -240px;
+    bottom: 0;
+    width: 920px;
+    height: 920px;
+    background-color: var(--color-glow-warm);
   }
 
   .who__inner {

@@ -17,8 +17,8 @@ const phrases = [
 const first = phrases[0]!;
 ---
 <section id="top" class="hero" aria-labelledby="hero-h">
-  <div class="hero__glow hero__glow--rec" aria-hidden="true"></div>
-  <div class="hero__glow hero__glow--blue" aria-hidden="true"></div>
+  <div class="orb hero__glow hero__glow--rec" aria-hidden="true"></div>
+  <div class="orb hero__glow hero__glow--blue" aria-hidden="true"></div>
   <div class="hero__inner">
     <div class="hero__copy">
       <p class="t-label">Social media reels · Calgary</p>
@@ -69,26 +69,20 @@ const first = phrases[0]!;
     padding: clamp(72px, 12svh, 220px) var(--layout-gutter) clamp(88px, 14svh, 260px);
   }
 
-  .hero__glow {
-    position: absolute;
-    border-radius: var(--radius-round);
-    pointer-events: none;
-  }
-
   .hero__glow--rec {
-    right: 6%;
-    top: 40px;
-    width: 520px;
-    height: 520px;
-    background: radial-gradient(circle, var(--color-glow-rec), transparent 65%);
+    right: 2%;
+    top: -40px;
+    width: 760px;
+    height: 760px;
+    background-color: var(--color-glow-rec);
   }
 
   .hero__glow--blue {
-    right: 22%;
-    top: 220px;
-    width: 460px;
-    height: 460px;
-    background: radial-gradient(circle, var(--color-glow-primary), transparent 65%);
+    right: 20%;
+    top: 160px;
+    width: 660px;
+    height: 660px;
+    background-color: var(--color-glow-primary);
   }
 
   .hero__inner {
@@ -170,19 +164,19 @@ const first = phrases[0]!;
     }
 
     .hero__glow--rec {
-      right: -30%;
+      right: -40%;
       top: auto;
-      bottom: 0;
-      width: 360px;
-      height: 360px;
+      bottom: -40px;
+      width: 500px;
+      height: 500px;
     }
 
     .hero__glow--blue {
-      right: 10%;
+      right: 0;
       top: auto;
-      bottom: -80px;
-      width: 320px;
-      height: 320px;
+      bottom: -140px;
+      width: 460px;
+      height: 460px;
     }
 
     .hero__copy {

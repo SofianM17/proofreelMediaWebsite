@@ -29,7 +29,7 @@ const mgOn = `Plan prices now include motion graphics: ${starter.name} ${money(t
 const mgOff = 'Plan prices are shown without motion graphics.';
 ---
 <section id="pricing" class="section pricing" aria-labelledby="pricing-h" data-pricing>
-  <div class="pricing__glow" aria-hidden="true"></div>
+  <div class="orb pricing__glow" aria-hidden="true"></div>
   <div class="pricing__inner">
     <div class="pricing__copy">
       <p class="t-label">Pricing</p>
@@ -165,14 +165,11 @@ const mgOff = 'Plan prices are shown without motion graphics.';
   }
 
   .pricing__glow {
-    position: absolute;
-    right: -160px;
-    top: 80px;
-    width: 640px;
-    height: 640px;
-    border-radius: var(--radius-round);
-    background: radial-gradient(circle, var(--color-glow-primary-soft), transparent 65%);
-    pointer-events: none;
+    right: -260px;
+    top: 40px;
+    width: 920px;
+    height: 920px;
+    background-color: var(--color-glow-primary-soft);
   }
 
   .pricing__inner {

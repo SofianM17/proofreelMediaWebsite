@@ -36,7 +36,7 @@ const facts = [
   </nav>
 
   <section class="section cs-hero" aria-labelledby="cs-h">
-    <div class="cs-hero__glow" aria-hidden="true"></div>
+    <div class="orb cs-hero__glow" aria-hidden="true"></div>
     <div class="section__inner cs-hero__inner">
       <div class="cs-hero__head">
         <p class="t-label">Selected work · {baseline.brand}</p>
@@ -144,14 +144,11 @@ const facts = [
   }
 
   .cs-hero__glow {
-    position: absolute;
-    right: 8%;
-    top: 0;
-    width: 520px;
-    height: 520px;
-    border-radius: var(--radius-round);
-    background: radial-gradient(circle, var(--color-glow-primary), transparent 65%);
-    pointer-events: none;
+    right: 4%;
+    top: -60px;
+    width: 720px;
+    height: 720px;
+    background-color: var(--color-glow-primary);
   }
 
   .cs-hero__inner {
