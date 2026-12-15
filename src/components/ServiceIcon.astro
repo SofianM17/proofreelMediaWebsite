@@ -1,0 +1,108 @@
+---
+/** Line icons for the Services D1 cards (decorative). Stroke follows the text colour; the record-red mark is a token. */
+import type { ServiceStep } from '../content/services';
+interface Props {
+  name: ServiceStep['icon'];
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+<svg class:list={['svc-ico', className]} viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+  {
+    name === 'script' && (
+      <>
+        <g class="svc-ico__line">
+          <path d="M40 18h56l26 26v90a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z" />
+          <path d="M96 18v18a8 8 0 0 0 8 8h18" />
+          <path d="M50 62h46" class="svc-ico__bold" />
+          <path d="M50 80h56" class="svc-ico__soft" />
+          <path d="M50 94h50" class="svc-ico__soft" />
+          <path d="M50 108h34" class="svc-ico__soft" />
+        </g>
+        <circle cx="118" cy="128" r="17" class="svc-ico__rec" />
+        <path d="M110 128l6 6 11-12" class="svc-ico__tick" />
+      </>
+    )
+  }
+  {
+    name === 'camera' && (
+      <>
+        <g class="svc-ico__line">
+          <rect x="18" y="50" width="88" height="58" rx="10" />
+          <path d="M106 70l32-14v46l-32-14" />
+          <rect x="32" y="36" width="34" height="14" rx="4" class="svc-ico__soft" />
+          <circle cx="58" cy="79" r="18" />
+          <circle cx="58" cy="79" r="7" class="svc-ico__soft" />
+          <path d="M62 108l-20 38M62 108l20 38M62 108v38" class="svc-ico__soft" />
+        </g>
+        <circle cx="92" cy="64" r="6" class="svc-ico__rec" />
+      </>
+    )
+  }
+  {
+    name === 'timeline' && (
+      <>
+        <g class="svc-ico__line">
+          <rect x="16" y="36" width="50" height="22" rx="5" />
+          <rect x="72" y="36" width="72" height="22" rx="5" class="svc-ico__soft" />
+          <rect x="16" y="70" width="34" height="22" rx="5" class="svc-ico__soft" />
+          <rect x="56" y="70" width="62" height="22" rx="5" />
+          <rect x="16" y="104" width="82" height="22" rx="5" class="svc-ico__soft" />
+          <rect x="104" y="104" width="40" height="22" rx="5" />
+        </g>
+        <path d="M96 24v120" class="svc-ico__playhead" />
+        <circle cx="96" cy="20" r="7" class="svc-ico__rec" />
+      </>
+    )
+  }
+  {
+    name === 'phone' && (
+      <>
+        <g class="svc-ico__line">
+          <rect x="38" y="16" width="66" height="128" rx="14" />
+          <path d="M62 62l26 16-26 16z" />
+          <path d="M52 126h38" class="svc-ico__soft" />
+          <path d="M116 44l26-26M122 18h20v20" />
+        </g>
+        <circle cx="66" cy="126" r="5" class="svc-ico__rec" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .svc-ico__line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .svc-ico__bold {
+    stroke-width: 4;
+  }
+
+  .svc-ico__soft {
+    opacity: 0.5;
+  }
+
+  .svc-ico__rec {
+    fill: var(--color-accent-rec);
+  }
+
+  .svc-ico__tick {
+    fill: none;
+    stroke: var(--color-surface-page);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .svc-ico__playhead {
+    fill: none;
+    stroke: var(--color-accent-rec);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+</style>

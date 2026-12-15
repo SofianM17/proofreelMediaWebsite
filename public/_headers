@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers.
+# Response headers for the static site (Cloudflare Workers static assets; the same syntax as Pages).
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -18,4 +18,12 @@ https://:project.pages.dev/*
   X-Robots-Tag: noindex
 
 https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# Keep every *.workers.dev copy out of search: the production address (worker.account.workers.dev) and
+# version and preview URLs (version.worker.account.workers.dev). Only proofreelmedia.ca gets indexed.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:worker.:account.workers.dev/*
   X-Robots-Tag: noindex

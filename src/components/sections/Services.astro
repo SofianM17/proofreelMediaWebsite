@@ -1,14 +1,21 @@
 ---
 /**
- * Services: the static 01 to 04 row. This is the no-JS and reduced-motion view; Phase 3 adds the pinned counter
- * (D1) on top of the same copy from src/content/services.ts.
+ * Services. Two views of the same copy (src/content/services.ts):
+ * - Static 01 to 04 row: the no-JS and reduced-motion view.
+ * - D1 (motion): a pinned heading, rolling counter and clickable step list on the left while the four cards stack on
+ *   the right; on phones, a pinned tab bar over one progress line. Pinning is position: sticky, so scrolling is never
+ *   taken over; src/scripts/services.ts only reads the scroll position to drive the counter, fills and card depth.
+ * Which view shows is decided in CSS before first paint (html.js plus prefers-reduced-motion), so nothing jumps.
  */
+import ServiceIcon from '../ServiceIcon.astro';
 import { services } from '../../content/services';
 const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(services.length);
 ---
 <section id="services" class="section services" aria-labelledby="services-h">
   <div class="services__light" aria-hidden="true"></div>
-  <div class="section__inner services__inner">
+
+  <div class="section__inner services__inner services__static">
     <div class="section__head">
       <p class="t-label">Services</p>
       <h2 id="services-h" class="t-h2">Everything from the <em>idea</em> to the finished reel.</h2>
@@ -27,11 +34,95 @@ const pad = (n: number) => String(n).padStart(2, '0');
       }
     </ol>
   </div>
+
+  <div class="section__inner services__motion" data-svc>
+    <div class="svc-mhead" aria-hidden="true">
+      <p class="t-label">Services</p>
+      <p class="t-h2">Everything from the <em>idea</em> to the finished reel.</p>
+    </div>
+    <div class="svc-split" data-svc-split>
+      <div class="svc-pin" data-svc-pin>
+        <p class="t-label svc-pin__label">Services</p>
+        <h2 class="t-h2 svc-pin__h">Everything from the <em>idea</em> to the finished reel.</h2>
+        <div class="svc-counter" aria-hidden="true">
+          <span class="svc-counter__roll"
+            ><span class="svc-counter__digits" data-svc-roll>
+              {services.map((_, i) => <span>{pad(i + 1)}</span>)}
+            </span></span
+          >
+          <span class="t-label svc-counter__of">/ {total}</span>
+        </div>
+        <ol class="svc-steps" aria-label="Steps">
+          {
+            services.map((step, i) => (
+              <li class="svc-steps__item" data-svc-step={i} data-svc-fill={i}>
+                <button type="button" class="svc-steps__btn" data-svc-go={i}>
+                  <span class="t-label" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  <span class="t-action">{step.title}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="svc-tabs" role="group" aria-label="Steps" data-svc-tabs>
+          {
+            services.map((step, i) => (
+              <button type="button" class="t-action svc-tabs__btn" data-svc-step={i} data-svc-go={i}>
+                {step.title}
+              </button>
+            ))
+          }
+          <i class="svc-tabs__line" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="svc-stack" data-svc-stack>
+        {
+          services.map((step, i) => (
+            <article class:list={['svc-card', `svc-card--${i + 1}`]} data-svc-card aria-labelledby={`svc-card-${i}`}>
+              <ServiceIcon name={step.icon} class="svc-card__ico" />
+              <div class="svc-card__txt">
+                <p class="t-label">
+                  Step {i + 1} of {services.length}
+                </p>
+                <h3 id={`svc-card-${i}`} class="t-h3">
+                  {step.title}
+                </h3>
+                <p class="svc-card__body">{step.body}</p>
+                <ul class="svc-card__chips" role="list">
+                  {step.chips.map((chip) => (
+                    <li class="t-label">{chip}</li>
+                  ))}
+                </ul>
+                <p class="svc-card__spec">
+                  <span class="t-label">{step.spec.label}</span>
+                  <span>{step.spec.value}</span>
+                </p>
+              </div>
+              <i class="svc-card__shade" aria-hidden="true" />
+            </article>
+          ))
+        }
+      </div>
+    </div>
+    <div class="svc-tail" aria-hidden="true"></div>
+  </div>
 </section>
+
+<script>
+  import { initServices } from '../../scripts/services';
+  initServices();
+</script>
 
 <style>
   .services {
     overflow: clip;
+
+    /* D1 geometry: the pinned card height and the line it pins on (centred under the sticky header). */
+    --svc-top: var(--layout-header-height);
+    --svc-ch: min(380px, 70vh);
+    --svc-ctop: calc((100vh - var(--svc-ch)) / 2 + var(--svc-top) / 2);
   }
 
   /* "Side light": a soft blush light fading in from the left edge, like window light. */
@@ -72,5 +163,443 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .step__body {
     color: var(--color-text-muted);
+  }
+
+  /* Which view: D1 needs JS and motion; everything else gets the static row. */
+  .services__motion {
+    display: none;
+    flex-direction: column;
+  }
+
+  @media (--motion-ok) {
+    :global(html.js) .services {
+      padding-block-end: 0;
+    }
+
+    :global(html.js) .services__static {
+      display: none;
+    }
+
+    :global(html.js) .services__motion {
+      display: flex;
+    }
+  }
+
+  /* D1 */
+
+  .svc-mhead,
+  .svc-tabs {
+    display: none;
+  }
+
+  .svc-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  /* The left side is taller than a card by --pinx: shift it up by half so both share one centre line and pin
+     together, and pad the split by the other half so they also unpin together. */
+  .svc-split::after {
+    content: '';
+    grid-column: 1 / -1;
+    height: calc(var(--pinx, 0px) / 2);
+  }
+
+  .svc-pin {
+    position: sticky;
+    top: calc(var(--svc-ctop) - var(--pinx, 0px) / 2);
+    margin-top: calc(var(--pinx, 0px) / -2);
+    min-height: var(--svc-ch);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .svc-pin__h {
+    font-size: var(--type-h2-pinned-size);
+  }
+
+  .svc-counter {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    font-family: var(--font-number);
+    font-weight: var(--weight-heavy);
+    line-height: var(--type-number-leading);
+    color: var(--color-text-heading);
+  }
+
+  .svc-counter__roll {
+    display: inline-block;
+    height: 0.85em;
+    overflow: hidden;
+    font-size: var(--type-counter-size);
+    line-height: var(--type-counter-leading);
+  }
+
+  .svc-counter__digits {
+    display: block;
+    transition: transform var(--motion-count) var(--motion-ease-in-out);
+  }
+
+  .svc-counter__digits > span {
+    display: block;
+  }
+
+  .svc-counter__of {
+    padding-bottom: var(--space-3);
+  }
+
+  /* Step list: each step fills with a wash of its card's colour as you scroll. */
+  .svc-steps {
+    display: flex;
+    flex-direction: column;
+    max-width: 300px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .svc-steps__item {
+    --sc: var(--color-step-1-bg);
+
+    position: relative;
+    color: var(--color-text-muted);
+    border-block-end: var(--border-hairline) solid var(--color-line-subtle);
+    background: linear-gradient(90deg, transparent, var(--sc)) no-repeat 0 0 / calc(var(--f, 0) * 100%) 100%;
+    transition: color var(--motion-base) var(--motion-ease);
+  }
+
+  .svc-steps__item:nth-child(2) {
+    --sc: var(--color-step-2-bg);
+  }
+
+  .svc-steps__item:nth-child(3) {
+    --sc: var(--color-step-3-bg);
+  }
+
+  .svc-steps__item:nth-child(4) {
+    --sc: var(--color-step-4-bg);
+  }
+
+  .svc-steps__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-rec);
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity var(--motion-base) var(--motion-ease),
+      transform var(--motion-slow) var(--motion-ease-pop);
+  }
+
+  .svc-steps__item.is-on,
+  .svc-steps__item.is-done {
+    color: var(--color-text-body);
+  }
+
+  .svc-steps__item.is-on::before {
+    opacity: 1;
+    transform: none;
+  }
+
+
+  .svc-steps__btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: 0 0 0 var(--space-4);
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-1);
+    cursor: pointer;
+  }
+
+  .svc-steps__btn .t-label {
+    color: inherit;
+  }
+
+  .svc-steps__btn:hover {
+    color: var(--color-text-body);
+  }
+
+  .svc-steps__btn:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .svc-steps__item.is-done .svc-steps__btn {
+    opacity: 0.6;
+  }
+
+  /* Cards stack: each pins on the same line; the covered one shrinks and darkens (set from the script). */
+  .svc-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 30vh;
+  }
+
+  .svc-stack::after {
+    content: '';
+    flex: none;
+    height: 0;
+    margin-top: -10vh;
+  }
+
+  .svc-tail {
+    height: 40vh;
+  }
+
+  .svc-card {
+    --bg: var(--color-step-1-bg);
+    --bd: var(--color-step-1-line);
+
+    position: sticky;
+    top: var(--svc-ctop);
+    height: var(--svc-ch);
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: clamp(20px, 2.5vw, 32px);
+    padding: clamp(20px, 2.2vw, 28px);
+    color: var(--color-text-body);
+    background-color: var(--bg);
+    border: var(--border-hairline) solid var(--bd);
+    border-radius: var(--radius-4);
+    box-shadow: 0 -18px 40px rgb(0 0 0 / 35%);
+    transform-origin: 50% 0;
+  }
+
+  .svc-card--2 {
+    --bg: var(--color-step-2-bg);
+    --bd: var(--color-step-2-line);
+  }
+
+  .svc-card--3 {
+    --bg: var(--color-step-3-bg);
+    --bd: var(--color-step-3-line);
+  }
+
+  .svc-card--4 {
+    --bg: var(--color-step-4-bg);
+    --bd: var(--color-step-4-line);
+  }
+
+  .svc-card__txt {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: clamp(4px, 1vw, 16px);
+  }
+
+  .svc-card__body {
+    font-size: var(--type-lead-size);
+    line-height: var(--type-lead-leading);
+    color: var(--color-text-muted);
+  }
+
+  .svc-card__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .svc-card__chips li {
+    padding: 6px var(--space-3);
+    color: var(--color-text-body);
+    border: var(--border-hairline) solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .svc-card__spec {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px var(--space-3);
+    margin-top: auto;
+    padding-top: 14px;
+    border-block-start: var(--border-hairline) solid var(--color-line-strong);
+  }
+
+  .services :global(.svc-card__ico) {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    padding: 16%;
+    color: var(--color-text-heading);
+    background-color: var(--color-surface-icon);
+    border: var(--border-hairline) solid var(--color-line-subtle);
+    border-radius: var(--radius-3);
+  }
+
+  .svc-card__shade {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-step-shade);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Phones: a pinned tab bar under the header; under it one progress line fills as you scroll. */
+  @media (--phone) {
+    .services {
+      --svc-top: var(--layout-header-height-phone);
+      --svc-ch: min(470px, 66svh);
+      --svc-pb: 56px;
+      --svc-gapv: calc((100svh - var(--svc-top) - var(--svc-pb) - var(--svc-ch)) / 2);
+      --svc-ctop: calc(var(--svc-top) + var(--svc-pb) + var(--svc-gapv));
+    }
+
+    @supports (height: 100dvh) {
+      .services {
+        --svc-gapv: calc((100dvh - var(--svc-top) - var(--svc-pb) - var(--svc-ch)) / 2);
+      }
+    }
+
+    .svc-mhead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-bottom: var(--space-6);
+    }
+
+    .svc-split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--svc-gapv);
+    }
+
+    .svc-split::after {
+      display: none;
+    }
+
+    .svc-pin {
+      top: var(--svc-top);
+      z-index: var(--z-raised);
+      min-height: 0;
+      gap: 0;
+      margin: 0 calc(-1 * var(--space-5));
+      padding: 0 var(--space-5);
+      background-color: var(--color-surface-page);
+    }
+
+    .svc-pin__label,
+    .svc-counter,
+    .svc-steps {
+      display: none;
+    }
+
+    .svc-pin__h {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .svc-tabs {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      height: var(--svc-pb);
+    }
+
+    .svc-tabs::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      border-radius: var(--radius-hairline);
+      background-color: var(--color-step-track);
+    }
+
+    .svc-tabs__btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: var(--tap-target);
+      padding: 0;
+      color: var(--color-text-muted);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      transition: color var(--motion-fast) var(--motion-ease);
+    }
+
+    .svc-tabs__btn.is-on {
+      color: var(--color-text-body);
+    }
+
+    .svc-tabs__btn.is-done {
+      color: var(--color-text-body);
+      opacity: 0.6;
+    }
+
+    .svc-tabs__btn:focus-visible {
+      outline-offset: -2px;
+      border-radius: var(--radius-1);
+    }
+
+    .svc-tabs__line {
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      border-radius: var(--radius-hairline);
+      background: var(--gradient-step-progress);
+      clip-path: inset(0 calc((1 - var(--pp, 0)) * 100%) 0 0 round 3px);
+    }
+
+    .svc-card {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 96px minmax(0, 1fr);
+      gap: 14px;
+      padding: var(--space-4);
+      border-radius: var(--radius-3);
+    }
+
+    .svc-card__body {
+      font-size: var(--type-body-size);
+      line-height: var(--type-body-leading);
+    }
+
+    .services :global(.svc-card__ico) {
+      grid-column: 1;
+      grid-row: 1;
+      padding: 14px;
+      border-radius: var(--radius-2);
+    }
+
+    .svc-card__txt {
+      grid-row: 2;
+      justify-content: flex-start;
+      padding: var(--space-1);
+    }
+
+    .svc-card__spec {
+      font-size: var(--type-small-size);
+    }
   }
 </style>

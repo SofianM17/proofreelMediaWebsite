@@ -1,0 +1,38 @@
+import { breakpoints } from '../styles/tokens/breakpoints';
+
+/**
+ * Footer:
+ * - The tally: the "Proof." period and the REC dot blink twice when the footer first scrolls into view.
+ * - The REC counter: the seconds this page has really been visible (paused while the tab is hidden). The digits are
+ *   aria-hidden; the sentence around them carries the meaning. Not shown under reduced motion, where a ticking
+ *   clock is exactly the kind of movement people asked to avoid.
+ */
+export function initFooter(): void {
+  const footer = document.querySelector<HTMLElement>('.site-footer--full');
+  if (!footer || !matchMedia(breakpoints.motionOk).matches) return;
+
+  const tallies = Array.from(footer.querySelectorAll<HTMLElement>('[data-tally]'));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        for (const t of tallies) t.classList.add('is-tally');
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(footer);
+  }
+
+  const tc = footer.querySelector<HTMLElement>('[data-tc]');
+  const out = footer.querySelector<HTMLElement>('[data-tc-out]');
+  if (!tc || !out) return;
+  tc.hidden = false;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  let sec = 0;
+  window.setInterval(() => {
+    if (document.hidden) return;
+    sec += 1;
+    out.textContent = `REC ${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+  }, 1000);
+}

@@ -37,6 +37,9 @@
   --color-step-2-line: var(--color-step-line-2);
   --color-step-3-line: var(--color-step-line-3);
   --color-step-4-line: var(--color-step-line-4);
+  --color-step-track: var(--color-near-black);
+  --color-step-shade: var(--color-black);
+  --gradient-step-progress: var(--gradient-steps);
 
   /* Reel poster stand-ins until the real WebP posters land */
   --color-poster-1: var(--color-record-red);
@@ -99,6 +102,11 @@
   --type-number-size: 64px;
   --type-number-leading: 0.9;
 
+  /* Services D1 (motion view only): the pinned H2 sits in a narrow column, and the step counter is a large Number. */
+  --type-h2-pinned-size: clamp(32px, 3.6vw, 52px);
+  --type-counter-size: clamp(88px, 9vw, 128px);
+  --type-counter-leading: 0.85;
+
   /* The giant footer and 404 word ("Proof.", "Cut."): the one exception to the scale. */
   --type-display-size: clamp(120px, 22vw, 320px);
   --tracking-serif: -0.01em;
@@ -108,6 +116,9 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-heavy: 800;
+
+  /* Radii by role */
+  --radius-hairline: var(--radius-0); /* thin bars and progress lines */
 
   /* Layout */
   --layout-max: 1240px;
@@ -136,6 +147,13 @@
   --motion-slow: var(--duration-slow);
   --motion-ease: var(--ease-standard);
   --motion-ease-in-out: var(--ease-in-out);
+  --motion-ease-drop: var(--ease-drop);
+  --motion-ease-pop: var(--ease-pop);
+  --motion-ease-tally: var(--ease-tally);
+  --motion-swap: var(--duration-swap);
+  --motion-roll: var(--duration-roll);
+  --motion-count: var(--duration-count);
+  --motion-tally: var(--duration-tally);
 }
 
 /* One switch for every animation and transition timing on the site. */
@@ -147,5 +165,9 @@
     --duration-hop: 0.01ms;
     --duration-drop: 0.01ms;
     --duration-crossfade: 0.01ms;
+    --motion-swap: 0.01ms;
+    --motion-roll: 0.01ms;
+    --motion-count: 0.01ms;
+    --motion-tally: 0.01ms;
   }
 }

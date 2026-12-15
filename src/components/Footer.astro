@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
     {
       variant === 'full' && (
         <p class="site-footer__word" aria-hidden="true">
-          Proof<span class="site-footer__dot">.</span>
+          Proof<span class="site-footer__dot" data-tally>.</span>
         </p>
       )
     }
@@ -42,10 +42,26 @@ const year = new Date().getFullYear();
           {variant === 'slim' && <span class="t-label site-footer__copy-inline">© {year}</span>}
         </div>
         {variant === 'full' && <p class="t-label">© {year} {site.name}</p>}
+        {
+          variant === 'full' && (
+            <p class="t-small site-footer__tc" hidden data-tc>
+              <span class="t-label site-footer__rec" aria-hidden="true">
+                <i class="site-footer__rec-dot" data-tally />
+                <span data-tc-out>REC 00:00:00</span>
+              </span>{' '}
+              · your time on this page. That attention is what we turn into clients.
+            </p>
+          )
+        }
       </div>
     </div>
   </div>
 </footer>
+
+<script>
+  import { initFooter } from '../scripts/footer';
+  initFooter();
+</script>
 
 <style>
   .site-footer {
@@ -75,7 +91,58 @@ const year = new Date().getFullYear();
   }
 
   .site-footer__dot {
+    display: inline-block;
     color: var(--color-accent-rec);
+  }
+
+  /* The record light: the period in "Proof." and the REC dot blink twice like a camera tally when the footer
+     arrives, then hold steady. Started from the script when the footer scrolls into view; never under reduced motion. */
+  @media (--motion-ok) {
+    .is-tally {
+      animation: tally var(--motion-tally) var(--motion-ease-tally) 400ms both;
+    }
+  }
+
+  @keyframes tally {
+    0% {
+      opacity: 1;
+    }
+
+    20% {
+      opacity: 0.15;
+    }
+
+    40% {
+      opacity: 1;
+    }
+
+    60% {
+      opacity: 0.15;
+    }
+
+    80%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .site-footer__tc[hidden] {
+    display: none;
+  }
+
+  .site-footer__rec {
+    color: var(--color-text-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-footer__rec-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: var(--space-2);
+    vertical-align: 1px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-rec);
   }
 
   .site-footer__row {

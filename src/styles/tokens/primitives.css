@@ -4,6 +4,7 @@
  */
 :root {
   /* Neutrals */
+  --color-black: #000;
   --color-near-black: #0d0d0e;
   --color-charcoal: #161618;
   --color-charcoal-raised: #1b1b1e;
@@ -52,6 +53,7 @@
   --space-30: 120px;
 
   /* Radii */
+  --radius-0: 3px;
   --radius-1: 6px;
   --radius-2: 12px;
   --radius-3: 20px;
@@ -70,6 +72,16 @@
   --duration-hop: 400ms;
   --duration-drop: 620ms;
   --duration-crossfade: 700ms;
+  --duration-swap: 350ms;
+  --duration-roll: 800ms;
+  --duration-count: 500ms;
+  --duration-tally: 1.6s;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-drop: cubic-bezier(0.3, 0, 0.4, 1);
+  --ease-pop: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-tally: steps(1, end);
+
+  /* Services D1 progress line: the four step border tints, left to right */
+  --gradient-steps: linear-gradient(90deg, var(--color-step-line-1), var(--color-step-line-2) 33%, var(--color-step-line-3) 66%, var(--color-step-line-4));
 }

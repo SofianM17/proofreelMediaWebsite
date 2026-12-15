@@ -2,6 +2,19 @@
 import Button from '../Button.astro';
 import PlayMark from '../PlayMark.astro';
 import { site } from '../../lib/site';
+
+/**
+ * The H1's rolling phrase. The first pair is the real headline: it is what screen readers, search engines and the
+ * no-JS and reduced-motion views get. With motion allowed, src/scripts/hero.ts rolls through the others once and
+ * stops back on the first (WCAG 2.2.2: under 5 seconds of motion per change, and it ends on its own).
+ */
+const phrases = [
+  { a: 'attention', b: 'clients' },
+  { a: 'scrolls', b: 'calls' },
+  { a: 'views', b: 'bookings' },
+  { a: 'questions', b: 'consultations' },
+];
+const first = phrases[0]!;
 ---
 <section id="top" class="hero" aria-labelledby="hero-h">
   <div class="hero__glow hero__glow--rec" aria-hidden="true"></div>
@@ -10,9 +23,20 @@ import { site } from '../../lib/site';
     <div class="hero__copy">
       <p class="t-label">Social media reels · Calgary</p>
       <h1 id="hero-h" class="t-h1 hero__title">
-        <span>Short videos</span>
-        <span>that turn <em>attention</em></span>
-        <span>into <em>clients</em>.</span>
+        <span class="sr-only">Short videos that turn {first.a} into {first.b}.</span>
+        <span class="hero__lines" aria-hidden="true">
+          <span>Short videos</span>
+          <span
+            >that turn <span class="roll" data-roll>
+              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']}><em>{p.a}</em></span>)}
+            </span></span
+          >
+          <span
+            >into <span class="roll" data-roll>
+              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']}><em>{p.b}</em>.</span>)}
+            </span></span
+          >
+        </span>
       </h1>
       <p class="t-lead hero__lead">
         We plan, shoot, and edit reels for Calgary businesses that sell on trust, not volume, so the right people feel
@@ -28,6 +52,11 @@ import { site } from '../../lib/site';
     </div>
   </div>
 </section>
+
+<script>
+  import { initHero } from '../../scripts/hero';
+  initHero();
+</script>
 
 <style>
   .hero {
@@ -81,9 +110,41 @@ import { site } from '../../lib/site';
     gap: 28px;
   }
 
-  .hero__title span {
-    display: block;
+  .hero__lines {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero__lines > span {
     white-space: nowrap;
+  }
+
+  /* Each roll stacks its words in one grid cell, so the slot keeps the widest word's width and nothing shifts. */
+  .roll {
+    display: inline-grid;
+    vertical-align: bottom;
+    clip-path: inset(0 -0.4em -0.26em -0.4em);
+  }
+
+  .roll__w {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(130%);
+    transition:
+      transform var(--motion-roll) var(--motion-ease-in-out),
+      opacity var(--motion-roll) var(--motion-ease-in-out),
+      visibility var(--motion-roll) var(--motion-ease-in-out);
+  }
+
+  .roll__w.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .roll__w.is-out {
+    transform: translateY(-130%);
   }
 
   .hero__lead {
