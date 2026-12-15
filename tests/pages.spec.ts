@@ -32,7 +32,7 @@ test('FAQ page content and schema match', async ({ page }) => {
 });
 
 test('no placeholder brackets or "coming soon" in visible copy', async ({ page }) => {
-  for (const route of ['/', '/work/baseline-energy/', '/404']) {
+  for (const route of ['/', '/work/baseline-energy/', '/work/lucid-strategic-intelligence/', '/404']) {
     await page.goto(route);
     const text = await page.locator('body').innerText();
     expect(text, route).not.toMatch(/\[[^\]]*\]|coming soon/i);
@@ -61,4 +61,18 @@ test('phone menu opens without JS', async ({ page, isMobile }) => {
   await page.goto('/');
   await page.getByLabel('Menu').click();
   await expect(page.locator('.menu__panel').getByRole('link', { name: 'Pricing' })).toBeVisible();
+});
+
+test('Lucid case study: honest credit, every reel, no results claims', async ({ page }) => {
+  await page.goto('/work/lucid-strategic-intelligence/');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('main')).toContainText('Digital Hive Solutions');
+  await expect(page.locator('.cs-reels a[data-reel-sources]')).toHaveCount(6);
+  await expect(page.locator('#res-h')).toHaveCount(0);
+  // The brand's own name contains "Strategic"; take it out before checking for claims.
+  const text = (await page.locator('main').innerText()).toLowerCase().replaceAll('lucid strategic intelligence', '');
+  expect(text).not.toMatch(/\bleads?\b|\bscript|\bstrateg|results?\b/);
+  const raw = await page.locator('script[type="application/ld+json"]').textContent();
+  const types = (JSON.parse(raw ?? '{}')['@graph'] as { '@type': string }[]).map((n) => n['@type']);
+  expect(types.filter((t) => t === 'VideoObject')).toHaveLength(6);
 });

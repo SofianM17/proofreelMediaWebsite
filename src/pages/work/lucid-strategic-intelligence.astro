@@ -1,0 +1,25 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { lucid } from '../../content/work';
+
+const facts = [
+  { label: 'Brand', value: lucid.brand },
+  { label: 'Industry', value: lucid.industry },
+  { label: 'Agency', value: lucid.agency },
+  { label: 'Work', value: 'Shooting and editing talking-head reels' },
+];
+---
+<CaseStudy
+  cs={lucid}
+  title="Lucid Strategic Intelligence Reels"
+  description="Talking-head reels on capital raising and project finance for Lucid Strategic Intelligence, shot and edited by ProofReel with Digital Hive Solutions."
+  facts={facts}
+>
+  <Fragment slot="title">Making finance advice <em>watchable</em>.</Fragment>
+  <Fragment slot="role">
+    {lucid.agency}, {lucid.brand}'s marketing agency, brought ProofReel in to shoot and edit Lucid's reels.
+  </Fragment>
+  <Fragment slot="made">
+    Talking-head reels on raising capital and financing projects, edited with bold captions.
+  </Fragment>
+</CaseStudy>

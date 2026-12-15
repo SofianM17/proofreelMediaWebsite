@@ -128,10 +128,6 @@ const { minimal = false, current } = Astro.props;
     color: var(--color-text-link);
   }
 
-  .nav__link:focus-visible {
-    border-radius: var(--radius-1);
-  }
-
   .nav__link[aria-current]::after {
     content: '';
     position: absolute;
@@ -256,10 +252,6 @@ const { minimal = false, current } = Astro.props;
     list-style: none;
     cursor: pointer;
     color: var(--color-text-body);
-  }
-
-  .menu__toggle:focus-visible {
-    border-radius: var(--radius-1);
   }
 
   .menu__toggle::-webkit-details-marker {

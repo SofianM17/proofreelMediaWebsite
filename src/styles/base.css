@@ -73,9 +73,19 @@ a:hover {
   color: var(--color-text-link-hover);
 }
 
+/*
+ * One focus ring everywhere: the blue outline, 3px clear of the element, following its corners (an outline takes
+ * the element's border-radius). Links and controls with square corners of their own (text links, nav items, tabs,
+ * FAQ questions) get the small radius, so the ring is never sharper than the rest of the site. :where() keeps this
+ * at zero specificity, so any element with its own radius (pills, round buttons, cards) keeps it.
+ */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+:where(a, button, summary, [tabindex]):where(:focus-visible) {
+  border-radius: var(--radius-1);
 }
 
 ::selection {

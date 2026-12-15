@@ -1,6 +1,7 @@
 ---
 import ReelTile from '../ReelTile.astro';
-import { baseline, reels, workStats } from '../../content/work';
+import ReelPlayer from '../ReelPlayer.astro';
+import { baseline, lucid, reels, workStats } from '../../content/work';
 // Every stat counts up when it scrolls into view (src/scripts/count-up.ts): "30+" and "5+" from 0, "5x" from 1x.
 ---
 <section id="work" class="section section--raised" aria-labelledby="work-h">
@@ -31,13 +32,17 @@ import { baseline, reels, workStats } from '../../content/work';
 
     <ul class="work__reels" role="list" aria-label={`${baseline.brand} reels`}>
       {
-        reels.slice(0, 4).map((reel, i) => (
+        reels.slice(0, 4).map((reel) => (
           <li>
-            <ReelTile reel={reel} index={i} href={baseline.caseStudyPath} />
+            <ReelTile cs={baseline} reel={reel} href={`${baseline.path}#reel-${reel.slug}`} />
           </li>
         ))
       }
     </ul>
+    <p class="work__also t-body">
+      Also shot and edited with {lucid.agency}: <a href={lucid.path}>{lucid.brand} reels</a>.
+    </p>
+    <ReelPlayer />
   </div>
 </section>
 
@@ -72,8 +77,8 @@ import { baseline, reels, workStats } from '../../content/work';
     text-decoration: none;
   }
 
-  .work__more:focus-visible {
-    border-radius: var(--radius-1);
+  .work__also {
+    color: var(--color-text-muted);
   }
 
   .work__stats {

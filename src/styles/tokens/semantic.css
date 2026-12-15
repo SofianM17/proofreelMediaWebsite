@@ -8,7 +8,11 @@
   --color-surface-section: var(--color-charcoal);
   --color-surface-raised: var(--color-charcoal-raised);
   --color-surface-header: color-mix(in srgb, var(--color-near-black) 96%, transparent);
+
+  /* Behind the reel player: near-black, so the page doesn't compete with the video */
+  --color-surface-scrim-strong: color-mix(in srgb, var(--color-black) 90%, transparent);
   --color-surface-scrim: color-mix(in srgb, var(--color-near-black) 60%, transparent);
+  --color-surface-fade: color-mix(in srgb, var(--color-near-black) 85%, transparent);
   --color-surface-icon: color-mix(in srgb, var(--color-bone) 3%, transparent);
 
   /* Glows (decorative light behind sections, matched to the canvas) */
@@ -43,11 +47,6 @@
   --color-step-shade: var(--color-black);
   --gradient-step-progress: var(--gradient-steps);
 
-  /* Reel poster stand-ins until the real WebP posters land */
-  --color-poster-1: var(--color-record-red);
-  --color-poster-2: var(--color-cornflower);
-  --color-poster-3: var(--color-blush);
-  --color-poster-4: var(--color-graphite);
 
   /* Text */
   --color-text-heading: var(--color-bone);
@@ -98,6 +97,10 @@
   --type-body-leading: 1.55;
   --type-small-size: 14px;
   --type-small-leading: 1.5;
+
+  /* Reel poster captions scale with the tile (container units), from small phone tiles to desktop. */
+  --type-reel-cap-size: clamp(14px, 8cqi, 22px);
+  --type-reel-cap-leading: 1.18;
   --type-label-size: 12px;
   --type-label-leading: 1.4;
   --type-action-size: 12px;

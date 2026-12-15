@@ -1,30 +1,59 @@
 ---
 /**
- * A reel poster that links to the case study. Phase 4 swaps the stand-in colour for the real WebP poster and opens
- * the player instead; without JS it stays a link.
+ * A reel poster tile (landing and case study pages). Without JS it is a plain link (to the reel on its case study
+ * page, or on that page to the video file itself). With JS,
+ * src/scripts/player.ts opens it in the ReelPlayer dialog instead. The poster is a resized WebP with fixed
+ * dimensions (no layout shift), lazy-loaded; the video itself is fetched only when someone presses play.
+ * The caption sits on the poster over a dark bottom fade. A frosted tile (the default) also blurs the frame; hover or keyboard focus clears the frost and shows
+ * the reel's own frame. The caption stays real text inside the link, so it is the link's name either way.
  */
-import { reelLabel, type Reel } from '../content/work';
+import { Image } from 'astro:assets';
+import { reelLength, reelSourceList, type CaseStudy, type Reel } from '../content/work';
 
 interface Props {
+  cs: CaseStudy;
   reel: Reel;
-  index: number;
-  href?: string;
+  href: string;
+  /** The poster's rendered width, for picking the image size. */
+  sizes?: string;
+  /** Frost the poster frame until hover or focus. Off on the case study pages. */
+  frost?: boolean;
 }
-const { reel, index, href } = Astro.props;
-const label = reelLabel(reel, index);
-const Tag = href ? 'a' : 'div';
+const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true } = Astro.props;
 ---
-<Tag class="reel" href={href}>
-  <span class:list={['reel__poster', `reel__poster--${reel.tone}`]}>
+<a
+  class:list={['reel', frost && 'reel--frost']}
+  href={href}
+  data-reel-sources={JSON.stringify(reelSourceList(cs, reel))}
+  data-reel-caption={reel.caption}
+  data-reel-seconds={reel.seconds}
+  data-reel-poster={reel.poster.src}
+>
+  <span class="reel__poster">
+    <Image
+      class="reel__img"
+      src={reel.poster}
+      alt=""
+      widths={[240, 360, 480, 720]}
+      sizes={sizes}
+      loading="lazy"
+      decoding="async"
+    />
     <span class="reel__play" aria-hidden="true">
       <svg width="14" height="14" viewBox="0 0 14 14" focusable="false"><path d="M3 1.5L12 7L3 12.5Z"></path></svg>
     </span>
+    <span class="reel__rec t-label" aria-hidden="true">Rec</span>
+    <span class="reel__cap">
+      {reel.caption}<span class="sr-only"> (play reel, {reel.seconds} seconds)</span>
+    </span>
+    <span class="reel__len t-label" aria-hidden="true">{reelLength(reel)}</span>
   </span>
-  <span class:list={['reel__cap', 't-body', !reel.caption && 'reel__cap--plain']}>{label}</span>
-</Tag>
+</a>
 
 <style>
   .reel {
+    /* Positioned so the visually hidden label stays inside the phone's scrolling row instead of widening the page. */
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -32,11 +61,11 @@ const Tag = href ? 'a' : 'div';
     text-decoration: none;
   }
 
-  a.reel:focus-visible {
+  .reel:focus-visible {
     outline: none;
   }
 
-  a.reel:hover {
+  .reel:hover {
     color: var(--color-text-body);
   }
 
@@ -44,37 +73,101 @@ const Tag = href ? 'a' : 'div';
     position: relative;
     display: block;
     aspect-ratio: 9 / 16;
+    overflow: hidden;
+    container-type: inline-size;
     border-radius: calc(var(--radius-2) + var(--radius-1));
+    background-color: var(--color-surface-raised);
     transition: transform var(--motion-slow) var(--motion-ease);
   }
 
-  a.reel:hover .reel__poster {
+  .reel__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      filter var(--motion-slow) var(--motion-ease),
+      transform var(--motion-slow) var(--motion-ease);
+  }
+
+  .reel--frost .reel__img {
+    filter: blur(0.75cqi) brightness(0.7); /* about 2px on a desktop tile, lighter on small phone tiles */
+    transform: scale(1.04); /* hides the blur's soft edge */
+  }
+
+  /* Dark fade at the bottom keeps the caption crisp. */
+  .reel__poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(transparent 45%, var(--color-surface-fade));
+    pointer-events: none;
+    transition: opacity var(--motion-slow) var(--motion-ease);
+  }
+
+  .reel__rec,
+  .reel__cap {
+    position: absolute;
+    z-index: var(--z-raised);
+    transition: opacity var(--motion-base) var(--motion-ease);
+  }
+
+  .reel__rec {
+    top: 26px;
+    left: 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-accent-rec);
+  }
+
+  .reel__rec::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-rec);
+  }
+
+  .reel__cap {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 18px 54px;
+    font-family: var(--font-serif);
+    font-size: var(--type-reel-cap-size);
+    line-height: var(--type-reel-cap-leading);
+    color: var(--color-text-heading);
+  }
+
+  /* Hover or keyboard focus: frost off, the reel's own frame in full colour. */
+  .reel--frost:hover .reel__img,
+  .reel--frost:focus-visible .reel__img {
+    filter: none;
+    transform: none;
+  }
+
+  .reel:hover .reel__poster::after,
+  .reel:hover .reel__rec,
+  .reel:hover .reel__cap,
+  .reel:focus-visible .reel__poster::after,
+  .reel:focus-visible .reel__rec,
+  .reel:focus-visible .reel__cap {
+    opacity: 0;
+  }
+
+  .reel:hover .reel__poster {
     transform: translateY(-4px);
   }
 
-  a.reel:focus-visible .reel__poster {
+  .reel:focus-visible .reel__poster {
     outline: var(--focus-ring-width) solid var(--color-focus-ring);
-    outline-offset: 5px;
-  }
-
-  .reel__poster--1 {
-    background-color: var(--color-poster-1);
-  }
-
-  .reel__poster--2 {
-    background-color: var(--color-poster-2);
-  }
-
-  .reel__poster--3 {
-    background-color: var(--color-poster-3);
-  }
-
-  .reel__poster--4 {
-    background-color: var(--color-poster-4);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .reel__play {
     position: absolute;
+    z-index: var(--z-raised);
     top: 18px;
     right: 18px;
     width: 40px;
@@ -90,7 +183,14 @@ const Tag = href ? 'a' : 'div';
     fill: var(--color-text-body);
   }
 
-  .reel__cap--plain {
-    color: var(--color-text-muted);
+  .reel__len {
+    position: absolute;
+    z-index: var(--z-raised);
+    left: 14px;
+    bottom: 12px;
+    padding: 4px 8px;
+    border-radius: var(--radius-1);
+    background-color: var(--color-surface-page);
+    color: var(--color-text-body);
   }
 </style>

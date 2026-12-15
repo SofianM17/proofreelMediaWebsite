@@ -40,3 +40,11 @@ test('page does not scroll sideways on a phone', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('video sitemap lists every reel and robots points to it', async ({ request }) => {
+  const xml = await (await request.get('/video-sitemap.xml')).text();
+  expect(xml.match(/<video:video>/g)?.length).toBe(10);
+  expect(xml).toContain('https://media.proofreelmedia.ca/baseline-energy/');
+  expect(xml).toContain('https://media.proofreelmedia.ca/lucid-strategic-intelligence/');
+  expect(await (await request.get('/robots.txt')).text()).toContain('/video-sitemap.xml');
+});
