@@ -2,7 +2,8 @@ import { breakpoints } from '../styles/tokens/breakpoints';
 
 /**
  * Footer:
- * - The tally: the "Proof." period and the REC dot blink twice when the footer first scrolls into view.
+ * - The record light: when the footer first scrolls into view the "Proof." period hops across the word to its
+ *   place, and the REC dot blinks twice.
  * - The REC counter: the seconds this page has really been visible (paused while the tab is hidden). The digits are
  *   aria-hidden; the sentence around them carries the meaning. Not shown under reduced motion, where a ticking
  *   clock is exactly the kind of movement people asked to avoid.
@@ -18,6 +19,7 @@ export function initFooter(): void {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
         for (const t of tallies) t.classList.add('is-tally');
+        footer.querySelector('[data-hop]')?.classList.add('is-hop');
       },
       { threshold: 0.3 },
     );

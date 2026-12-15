@@ -178,3 +178,17 @@ test('every work stat counts up to its real value', async ({ page }) => {
   await stats.first().scrollIntoViewIfNeeded();
   await expect(stats).toHaveText(['30+', '5+', '5x'], { timeout: 4000 });
 });
+
+test('footer dot hops in with motion and stays put under reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const dot = page.locator('.site-footer__dot');
+  await dot.scrollIntoViewIfNeeded();
+  if (await reducedMotion(page)) {
+    await expect(dot).not.toHaveClass(/is-hop/);
+    return;
+  }
+  await expect(dot).toHaveClass(/is-hop/);
+  // It ends exactly where the static period sits: no leftover transform.
+  await expect.poll(() => dot.evaluate((el) => getComputedStyle(el).transform), { timeout: 4000 })
+    .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+});

@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
     {
       variant === 'full' && (
         <p class="site-footer__word" aria-hidden="true">
-          Proof<span class="site-footer__dot" data-tally>.</span>
+          Proof<span class="site-footer__dot" data-hop>.</span>
         </p>
       )
     }
@@ -95,11 +95,96 @@ const year = new Date().getFullYear();
     color: var(--color-accent-rec);
   }
 
-  /* The record light: the period in "Proof." and the REC dot blink twice like a camera tally when the footer
-     arrives, then hold steady. Started from the script when the footer scrolls into view; never under reduced motion. */
+  /* The record light. When the footer arrives (the script adds the classes, so never without JS, and never under
+     reduced motion), the period in "Proof." drops onto the P, hops across the tops of r, o, o, clears the f and lands
+     in place, like the nav dot hopping between links; the REC dot blinks twice like a camera tally. Both move only
+     transform and opacity (no layout, no shift), and the wordmark is aria-hidden, so nothing is announced. Until the
+     class lands the dot simply sits in place. Offsets are in em, so the hops scale with the wordmark. */
   @media (--motion-ok) {
     .is-tally {
       animation: tally var(--motion-tally) var(--motion-ease-tally) 400ms both;
+    }
+
+    .site-footer__dot.is-hop {
+      transform-origin: 50% 90%;
+      animation: hop-in var(--motion-hop-in) var(--motion-ease-linear) 200ms both;
+    }
+  }
+
+  @keyframes hop-in {
+    0% {
+      opacity: 0;
+      transform: translate(-1.67em, -1.4em);
+      animation-timing-function: var(--motion-ease-hop-fall);
+    }
+
+    4% {
+      opacity: 1;
+    }
+
+    12% {
+      opacity: 1;
+      transform: translate(-1.67em, -0.66em) scale(1.15, 0.85);
+      animation-timing-function: var(--motion-ease-hop-rise);
+    }
+
+    23% {
+      opacity: 1;
+      transform: translate(-1.5em, -1em);
+      animation-timing-function: var(--motion-ease-hop-drop);
+    }
+
+    34% {
+      opacity: 1;
+      transform: translate(-1.34em, -0.55em) scale(1.15, 0.85);
+      animation-timing-function: var(--motion-ease-hop-rise);
+    }
+
+    45% {
+      opacity: 1;
+      transform: translate(-1.16em, -0.9em);
+      animation-timing-function: var(--motion-ease-hop-drop);
+    }
+
+    56% {
+      opacity: 1;
+      transform: translate(-0.98em, -0.55em) scale(1.12, 0.88);
+      animation-timing-function: var(--motion-ease-hop-rise);
+    }
+
+    66% {
+      opacity: 1;
+      transform: translate(-0.78em, -0.85em);
+      animation-timing-function: var(--motion-ease-hop-drop);
+    }
+
+    75% {
+      opacity: 1;
+      transform: translate(-0.58em, -0.55em) scale(1.12, 0.88);
+      animation-timing-function: var(--motion-ease-hop-rise);
+    }
+
+    84% {
+      opacity: 1;
+      transform: translate(-0.28em, -1.05em);
+      animation-timing-function: var(--motion-ease-hop-drop);
+    }
+
+    93% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1.3, 0.7);
+      animation-timing-function: var(--motion-ease-hop-rise);
+    }
+
+    97% {
+      opacity: 1;
+      transform: translate(0, -0.05em) scale(0.95, 1.05);
+      animation-timing-function: var(--motion-ease-hop-drop);
+    }
+
+    100% {
+      opacity: 1;
+      transform: none;
     }
   }
 

@@ -153,11 +153,16 @@
   --motion-ease-drop: var(--ease-drop);
   --motion-ease-pop: var(--ease-pop);
   --motion-ease-tally: var(--ease-tally);
+  --motion-ease-linear: var(--ease-linear); /* per-keyframe easing does the shaping */
+  --motion-ease-hop-fall: var(--ease-hop-fall);
+  --motion-ease-hop-rise: var(--ease-hop-rise);
+  --motion-ease-hop-drop: var(--ease-hop-drop);
   --motion-swap: var(--duration-swap);
   --motion-reveal: var(--duration-reveal);
   --motion-roll: var(--duration-roll);
   --motion-count: var(--duration-count);
   --motion-tally: var(--duration-tally);
+  --motion-hop-in: var(--duration-hop-in);
 }
 
 /* One switch for every animation and transition timing on the site. */
@@ -174,5 +179,6 @@
     --motion-roll: 0.01ms;
     --motion-count: 0.01ms;
     --motion-tally: 0.01ms;
+    --motion-hop-in: 0.01ms;
   }
 }

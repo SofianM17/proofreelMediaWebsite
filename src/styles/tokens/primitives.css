@@ -78,11 +78,16 @@
   --duration-roll: 800ms;
   --duration-count: 500ms;
   --duration-tally: 1.6s;
+  --duration-hop-in: 1.8s;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-drop: cubic-bezier(0.3, 0, 0.4, 1);
   --ease-pop: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-tally: steps(1, end);
+  --ease-linear: linear;
+  --ease-hop-fall: cubic-bezier(0.5, 0, 0.9, 0.6);
+  --ease-hop-rise: cubic-bezier(0.2, 0.5, 0.5, 1);
+  --ease-hop-drop: cubic-bezier(0.5, 0, 0.8, 0.5);
 
   /* Services D1 progress line: the four step border tints, left to right */
 
