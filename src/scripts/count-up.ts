@@ -19,8 +19,9 @@ export function initCountUp(): void {
     for (const t of targets) t.el.textContent = `${Math.round(t.from + (t.to - t.from) * k)}${t.suffix}`;
   };
 
-  // Only zero the numbers if the row is still below the fold, so nobody sees a number drop to 0.
-  if (row.getBoundingClientRect().top < window.innerHeight) return;
+  // Start from the first value straight away (this runs before the first paint in practice). If the row is already
+  // on screen, as on tall monitors or when the browser restores a scroll position, the observer fires at once and
+  // the count plays then.
   render(0);
 
   const io = new IntersectionObserver(
