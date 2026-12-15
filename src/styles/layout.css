@@ -42,6 +42,19 @@
   .t-h2[data-reveal]:not(.is-in) > .reveal__in {
     transform: translateY(110%);
   }
+
+  /* The script picks a direction per heading at random (never the same twice in a row). */
+  .t-h2[data-reveal-from='down']:not(.is-in) > .reveal__in {
+    transform: translateY(-110%);
+  }
+
+  .t-h2[data-reveal-from='left']:not(.is-in) > .reveal__in {
+    transform: translateX(-105%);
+  }
+
+  .t-h2[data-reveal-from='right']:not(.is-in) > .reveal__in {
+    transform: translateX(105%);
+  }
 }
 
 /* Section rhythm shared by every page: 120px on desktop, 72px on phones, 20px phone gutters. */
