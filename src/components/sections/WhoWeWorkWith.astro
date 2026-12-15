@@ -2,7 +2,7 @@
 import { niches } from '../../content/niches';
 ---
 <section id="who" class="section who" aria-labelledby="who-h">
-  <div class="who__glow" aria-hidden="true"></div>
+  <div class="orb who__glow" aria-hidden="true"></div>
   <div class="section__inner who__inner">
     <div class="section__head who__head">
       <p class="t-label">Who we work with</p>
@@ -15,8 +15,8 @@ import { niches } from '../../content/niches';
       {
         niches.map((niche) => (
           <li class="niche">
-            <span class:list={['t-label', niche.proven && 'niche__tag--rec']}>
-              <span aria-hidden="true">● </span>
+            <span class:list={['t-label', 'niche__tag', niche.proven && 'niche__tag--rec']}>
+              <i class="niche__dot" aria-hidden="true"></i>
               {niche.tag}
             </span>
             <h3 class="t-h3">{niche.title}</h3>
@@ -33,15 +33,13 @@ import { niches } from '../../content/niches';
     overflow: clip;
   }
 
+  /* Bottom-aligned inside the section: the light fades to nothing at the box edge, so the clip never shows. */
   .who__glow {
-    position: absolute;
-    left: -160px;
-    bottom: -320px;
-    width: 640px;
-    height: 640px;
-    border-radius: var(--radius-round);
-    background: radial-gradient(circle, var(--color-glow-warm), transparent 65%);
-    pointer-events: none;
+    left: -240px;
+    bottom: 0;
+    width: 920px;
+    height: 920px;
+    background-color: var(--color-glow-warm);
   }
 
   .who__inner {
@@ -98,8 +96,40 @@ import { niches } from '../../content/niches';
     opacity: 1;
   }
 
+  /* The category dot is a record light: grey until the card is pointed at, then record red. The proven card's dot
+     is already red, so it brightens and glows instead. (The cards hold no links, so hover is their only state.) */
+  .niche__tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .niche__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-round);
+    background-color: currentcolor;
+    transition:
+      background-color var(--motion-base) var(--motion-ease),
+      box-shadow var(--motion-base) var(--motion-ease),
+      transform var(--motion-slow) var(--motion-ease-pop);
+  }
+
+  .niche:hover .niche__dot {
+    background-color: var(--color-accent-rec);
+    box-shadow: 0 0 0 4px var(--color-glow-rec-ring);
+    transform: scale(1.2);
+  }
+
   .niche__tag--rec {
     color: var(--color-accent-rec);
+  }
+
+  .niche:hover .niche__tag--rec .niche__dot {
+    background-color: var(--color-accent-rec-bright);
+    box-shadow: 0 0 12px 3px var(--color-glow-rec-strong);
+    transform: scale(1.3);
   }
 
   @media (--phone) {

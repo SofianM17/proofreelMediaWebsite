@@ -1,7 +1,9 @@
 ---
 /**
  * Pricing: every price comes from src/content/pricing.ts. Without JS every price is listed and the motion graphics
- * add-on is a plain line with its price and definition; Phase 3 turns it into the switch.
+ * add-on is a plain line with its price and definition. With JS (src/scripts/pricing.ts) the add-on becomes a switch:
+ * each price holds both values (built here, never computed in the browser) and crossfades between them, and a polite
+ * live region reads out the new prices. On phones the plans are a native scroll-snap row with position dots.
  */
 import Button from '../Button.astro';
 import { founding, included, money, motionAddon, plan, regularTotal, total, type Plan } from '../../content/pricing';
@@ -12,11 +14,22 @@ const starter = plan('starter');
 const monthly = plan('monthly');
 const mini = plan('mini');
 
-const perLine = (p: Plan) =>
-  p.billing === 'monthly' ? `per month · ${money(p.perReel)} a reel` : `${money(p.perReel)} a reel · one-off`;
+/** A plan with the motion graphics add-on on every reel. */
+const withMotion = (p: Plan): Plan => ({
+  ...p,
+  perReel: p.perReel + motionAddon,
+  regularPerReel: p.regularPerReel === undefined ? undefined : p.regularPerReel + motionAddon,
+});
+const per = (p: Plan) => money(p.perReel);
+const perTail = (p: Plan) => (p.billing === 'monthly' ? ' a reel' : ' a reel · one-off');
+
+const mgOn = `Plan prices now include motion graphics: ${starter.name} ${money(total(withMotion(starter)))}, ${
+  monthly.name
+} ${money(total(withMotion(monthly)))} a month, ${mini.name} ${money(total(withMotion(mini)))}.`;
+const mgOff = 'Plan prices are shown without motion graphics.';
 ---
-<section id="pricing" class="section pricing" aria-labelledby="pricing-h">
-  <div class="pricing__glow" aria-hidden="true"></div>
+<section id="pricing" class="section pricing" aria-labelledby="pricing-h" data-pricing>
+  <div class="orb pricing__glow" aria-hidden="true"></div>
   <div class="pricing__inner">
     <div class="pricing__copy">
       <p class="t-label">Pricing</p>
@@ -49,7 +62,8 @@ const perLine = (p: Plan) =>
         </ul>
       </div>
 
-      <ul class="plans" role="list" aria-label="Plans" tabindex="0">
+      <!-- tabindex makes the phone carousel keyboard-scrollable; the script drops it when nothing scrolls. -->
+      <ul class="plans" role="list" aria-label="Plans" tabindex="0" data-plans>
         {
           [starter, monthly, mini].map((p) => (
             <li class:list={['plan', `plan--${p.id}`]}>
@@ -63,15 +77,28 @@ const perLine = (p: Plan) =>
                   {regularTotal(p) !== undefined && (
                     <s class="t-label plan__regular">
                       <span class="sr-only">Regular price </span>
-                      {money(regularTotal(p) ?? 0)}
+                      <span class="px">
+                        <span class="px__off">{money(regularTotal(p) ?? 0)}</span>
+                        <span class="px__on">{money(regularTotal(withMotion(p)) ?? 0)}</span>
+                      </span>
                     </s>
                   )}
                   <span class="t-number">
                     {regularTotal(p) !== undefined && <span class="sr-only">Founding price </span>}
-                    {money(total(p))}
+                    <span class="px">
+                      <span class="px__off">{money(total(p))}</span>
+                      <span class="px__on">{money(total(withMotion(p)))}</span>
+                    </span>
                   </span>
                 </p>
-                <p class:list={['t-label', p.badge && 'plan__per--accent']}>{perLine(p)}</p>
+                <p class:list={['t-label', p.badge && 'plan__per--accent']}>
+                  {p.billing === 'monthly' && 'per month · '}
+                  <span class="px">
+                    <span class="px__off">{per(p)}</span>
+                    <span class="px__on">{per(withMotion(p))}</span>
+                  </span>
+                  {perTail(p)}
+                </p>
               </div>
               <div class="plan__inc">
                 <p class="t-label">Includes</p>
@@ -86,20 +113,37 @@ const perLine = (p: Plan) =>
         }
       </ul>
 
+      <p class="car-dots" aria-hidden="true" hidden data-plan-dots><i></i><i></i><i></i></p>
+
       <div class="panel__addon">
-        <p class="t-h3 panel__addon-name">
-          Add motion graphics <span class="t-label panel__addon-price">+{money(motionAddon)} a reel</span>
-        </p>
-        <p class="t-small">
-          Animated charts, maps, screens and diagrams built around your brand, like our <a href="#work"
-            >{baseline.brand} reels</a
-          >. Plan prices above don't include it.
-        </p>
+        <div class="panel__addon-copy">
+          <p id="mg-label" class="t-h3 panel__addon-name">
+            Add motion graphics <span class="t-label panel__addon-price">+{money(motionAddon)} a reel</span>
+          </p>
+          <p class="t-small">
+            Animated charts, maps, screens and diagrams built around your brand, like our <a href="#work"
+              >{baseline.brand} reels</a
+            >.<span data-mg-static> Plan prices above don't include it.</span>
+          </p>
+          <p class="t-small mg-note" aria-hidden="true" hidden data-mg-note>
+            <span class="mg-note__off">Prices shown without motion graphics.</span>
+            <span class="mg-note__on">Prices now include motion graphics.</span>
+          </p>
+        </div>
+        <button type="button" role="switch" aria-checked="false" aria-labelledby="mg-label" class="mg-sw" hidden data-mg-switch>
+          <span class="mg-sw__knob" aria-hidden="true"></span>
+        </button>
+        <p class="sr-only" aria-live="polite" data-mg-live data-on={mgOn} data-off={mgOff}></p>
       </div>
 
       <p class="panel__foot t-body">
         <span><span class="panel__foot-strong">Smaller budget?</span> Try a 1-hour shoot with {mini.reels} reels.</span>
-        <span class="t-label panel__foot-price">{money(total(mini))}</span>
+        <span class="t-label panel__foot-price">
+          <span class="px px--end">
+            <span class="px__off">{money(total(mini))}</span>
+            <span class="px__on">{money(total(withMotion(mini)))}</span>
+          </span>
+        </span>
       </p>
 
       <div class="panel__cta">
@@ -110,20 +154,22 @@ const perLine = (p: Plan) =>
   </div>
 </section>
 
+<script>
+  import { initPricing } from '../../scripts/pricing';
+  initPricing();
+</script>
+
 <style>
   .pricing {
     overflow: clip;
   }
 
   .pricing__glow {
-    position: absolute;
-    right: -160px;
-    top: 80px;
-    width: 640px;
-    height: 640px;
-    border-radius: var(--radius-round);
-    background: radial-gradient(circle, var(--color-glow-primary-soft), transparent 65%);
-    pointer-events: none;
+    right: -260px;
+    top: 40px;
+    width: 920px;
+    height: 920px;
+    background-color: var(--color-glow-primary-soft);
   }
 
   .pricing__inner {
@@ -273,13 +319,143 @@ const perLine = (p: Plan) =>
     color: var(--color-text-link);
   }
 
+  /* Price swap: both values share one grid cell, so the box keeps the wider one's width and crossfades in place.
+     visibility (not only opacity) keeps the hidden value out of screen readers and copied text. */
+  .px {
+    display: inline-grid;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .px > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-swap) var(--motion-ease),
+      visibility var(--motion-swap) var(--motion-ease);
+  }
+
+  .px--end > span,
+  .plan__amounts .px > span {
+    justify-self: end;
+  }
+
+  .px__on,
+  .pricing[data-mg='on'] .px__off {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .pricing[data-mg='on'] .px__on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .plan__regular .px > span {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-accent-rec);
+    text-decoration-thickness: 2px;
+  }
+
+  /* The switch */
   .panel__addon {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
     margin-top: var(--space-3);
     padding: var(--space-6) var(--space-8) 28px;
     border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .panel__addon-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 460px;
+  }
+
+  .mg-note {
+    display: grid;
+    margin-top: var(--space-2);
+
+    /* The brand's italic voice is Plex Serif (Instrument Sans has no italic face, so it would be faked). */
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  .mg-note[hidden] {
+    display: none;
+  }
+
+  .mg-note__off,
+  .mg-note__on {
+    grid-area: 1 / 1;
+    transition: opacity var(--motion-swap) var(--motion-ease);
+  }
+
+  .mg-note__on {
+    color: var(--color-text-link);
+    opacity: 0;
+  }
+
+  .pricing[data-mg='on'] .mg-note__off {
+    opacity: 0;
+  }
+
+  .pricing[data-mg='on'] .mg-note__on {
+    opacity: 1;
+  }
+
+  .mg-sw {
+    position: relative;
+    flex: none;
+    display: flex;
+    justify-content: flex-start;
+    width: 60px;
+    height: 34px;
+    padding: 3px;
+    background-color: var(--color-surface-page);
+    border: var(--border-hairline) solid var(--color-line-control);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-base) var(--motion-ease),
+      border-color var(--motion-base) var(--motion-ease);
+  }
+
+  /* A 44px tap area around the 34px switch. */
+  .mg-sw::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+
+  .mg-sw[hidden] {
+    display: none;
+  }
+
+  .mg-sw__knob {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-text-muted);
+    transition:
+      transform var(--motion-base) var(--motion-ease),
+      background-color var(--motion-base) var(--motion-ease);
+  }
+
+  .mg-sw[aria-checked='true'] {
+    background-color: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
+  }
+
+  .mg-sw[aria-checked='true'] .mg-sw__knob {
+    background-color: var(--color-text-on-accent);
+    transform: translateX(26px);
+  }
+
+  .car-dots {
+    display: none;
   }
 
   .panel__addon-price {
@@ -340,6 +516,25 @@ const perLine = (p: Plan) =>
       margin: 0;
       padding: var(--space-1) var(--space-1) 0;
       border: 0;
+    }
+
+    .car-dots:not([hidden]) {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-2);
+      margin: 0;
+    }
+
+    .car-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-round);
+      background-color: var(--color-line-strong);
+      transition: background-color var(--motion-base) var(--motion-ease);
+    }
+
+    .car-dots i.is-on {
+      background-color: var(--color-accent-primary);
     }
 
     /* Plans become a swipeable row: native scroll and snap, Monthly first. */

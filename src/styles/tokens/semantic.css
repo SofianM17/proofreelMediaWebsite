@@ -14,6 +14,8 @@
   /* Glows (decorative light behind sections, matched to the canvas) */
   --color-glow-rec: color-mix(in srgb, var(--color-record-red) 22%, transparent);
   --color-glow-rec-soft: color-mix(in srgb, var(--color-record-red) 7%, transparent);
+  --color-glow-rec-ring: color-mix(in srgb, var(--color-record-red) 16%, transparent);
+  --color-glow-rec-strong: color-mix(in srgb, var(--color-record-red) 60%, transparent);
   --color-glow-primary: color-mix(in srgb, var(--color-cornflower) 20%, transparent);
   --color-glow-primary-soft: color-mix(in srgb, var(--color-cornflower) 14%, transparent);
   --color-glow-primary-faint: color-mix(in srgb, var(--color-cornflower) 12%, transparent);
@@ -37,6 +39,9 @@
   --color-step-2-line: var(--color-step-line-2);
   --color-step-3-line: var(--color-step-line-3);
   --color-step-4-line: var(--color-step-line-4);
+  --color-step-track: var(--color-near-black);
+  --color-step-shade: var(--color-black);
+  --gradient-step-progress: var(--gradient-steps);
 
   /* Reel poster stand-ins until the real WebP posters land */
   --color-poster-1: var(--color-record-red);
@@ -60,6 +65,7 @@
 
   /* Accents */
   --color-accent-rec: var(--color-record-red);
+  --color-accent-rec-bright: var(--color-record-red-bright);
   --color-accent-primary: var(--color-cornflower);
   --color-accent-warm: var(--color-blush);
   --color-focus-ring: var(--color-cornflower);
@@ -99,6 +105,11 @@
   --type-number-size: 64px;
   --type-number-leading: 0.9;
 
+  /* Services D1 (motion view only): the pinned H2 sits in a narrow column, and the step counter is a large Number. */
+  --type-h2-pinned-size: clamp(32px, 3.6vw, 52px);
+  --type-counter-size: clamp(88px, 9vw, 128px);
+  --type-counter-leading: 0.85;
+
   /* The giant footer and 404 word ("Proof.", "Cut."): the one exception to the scale. */
   --type-display-size: clamp(120px, 22vw, 320px);
   --tracking-serif: -0.01em;
@@ -108,6 +119,9 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-heavy: 800;
+
+  /* Radii by role */
+  --radius-hairline: var(--radius-0); /* thin bars and progress lines */
 
   /* Layout */
   --layout-max: 1240px;
@@ -136,6 +150,20 @@
   --motion-slow: var(--duration-slow);
   --motion-ease: var(--ease-standard);
   --motion-ease-in-out: var(--ease-in-out);
+  --motion-ease-drop: var(--ease-drop);
+  --motion-ease-pop: var(--ease-pop);
+  --motion-ease-tally: var(--ease-tally);
+  --motion-ease-linear: var(--ease-linear); /* per-keyframe easing does the shaping */
+  --motion-ease-hop-fall: var(--ease-hop-fall);
+  --motion-ease-hop-rise: var(--ease-hop-rise);
+  --motion-ease-hop-drop: var(--ease-hop-drop);
+  --motion-swap: var(--duration-swap);
+  --motion-reveal: var(--duration-reveal);
+  --motion-ease-reveal: var(--ease-reveal);
+  --motion-roll: var(--duration-roll);
+  --motion-count: var(--duration-count);
+  --motion-tally: var(--duration-tally);
+  --motion-hop-in: var(--duration-hop-in);
 }
 
 /* One switch for every animation and transition timing on the site. */
@@ -147,5 +175,11 @@
     --duration-hop: 0.01ms;
     --duration-drop: 0.01ms;
     --duration-crossfade: 0.01ms;
+    --motion-swap: 0.01ms;
+    --motion-reveal: 0.01ms;
+    --motion-roll: 0.01ms;
+    --motion-count: 0.01ms;
+    --motion-tally: 0.01ms;
+    --motion-hop-in: 0.01ms;
   }
 }

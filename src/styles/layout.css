@@ -1,3 +1,49 @@
+/* Orbs: the soft lights behind sections. Each sets only its size, position and background-color. The colour is
+   faded by an eased mask that reaches zero at the box's edge (closest-side), so the light never meets the box or
+   its section's clip as a hard line; the grain dithers the 8-bit steps a fade this dark would show as bands. */
+.orb {
+  position: absolute;
+  pointer-events: none;
+  background-image: var(--texture-grain);
+  mask-image: radial-gradient(
+    closest-side,
+    var(--color-black) 0%,
+    color-mix(in srgb, var(--color-black) 85%, transparent) 15%,
+    color-mix(in srgb, var(--color-black) 62%, transparent) 30%,
+    color-mix(in srgb, var(--color-black) 40%, transparent) 45%,
+    color-mix(in srgb, var(--color-black) 22%, transparent) 60%,
+    color-mix(in srgb, var(--color-black) 9%, transparent) 75%,
+    color-mix(in srgb, var(--color-black) 3%, transparent) 88%,
+    transparent 100%
+  );
+}
+
+/* Heading reveal (src/scripts/reveal.ts): a section heading rises from behind its own bottom edge, once, as it
+   scrolls in. The script marks only headings that start below the fold, and only with JS and motion allowed, so
+   without either nothing is ever hidden. The heading is the mask (overflow: clip, padded so italics and descenders
+   stay whole, with matching negative margins so layout doesn't move) and the script wraps its words in one inner
+   span that slides up. Only that transform animates, so it runs on the compositor as smoothly as the dot hops. */
+@media (--motion-ok) {
+  .t-h2[data-reveal] {
+    overflow: clip;
+    padding: 0.12em 0.2em 0.22em;
+    margin: -0.12em -0.2em -0.22em;
+  }
+
+  .t-h2[data-reveal] > .reveal__in {
+    display: block;
+    transition: transform var(--motion-reveal) var(--motion-ease-reveal);
+  }
+
+  .t-h2[data-reveal='instant'] > .reveal__in {
+    transition: none;
+  }
+
+  .t-h2[data-reveal]:not(.is-in) > .reveal__in {
+    transform: translateY(110%);
+  }
+}
+
 /* Section rhythm shared by every page: 120px on desktop, 72px on phones, 20px phone gutters. */
 .section {
   position: relative;

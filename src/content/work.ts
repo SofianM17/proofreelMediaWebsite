@@ -23,7 +23,7 @@ export interface Stat {
 }
 
 export const workStats: Stat[] = [
-  { value: '20+', spoken: '20 plus', label: 'Reels shot and edited' },
+  { value: '30+', spoken: '30 plus', label: 'Reels shot and edited' },
   { value: '5+', spoken: '5 plus', label: 'Years filming & editing' },
   { value: '5x', spoken: '5 times', label: 'Instagram page visits in one month', accent: true },
 ];

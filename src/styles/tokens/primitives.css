@@ -4,6 +4,7 @@
  */
 :root {
   /* Neutrals */
+  --color-black: #000;
   --color-near-black: #0d0d0e;
   --color-charcoal: #161618;
   --color-charcoal-raised: #1b1b1e;
@@ -16,6 +17,7 @@
 
   /* Brand colours */
   --color-record-red: #ff4b33;
+  --color-record-red-bright: #ff8a78;
   --color-cornflower: #84acfb;
   --color-blush: #f7d5d0;
 
@@ -52,6 +54,7 @@
   --space-30: 120px;
 
   /* Radii */
+  --radius-0: 3px;
   --radius-1: 6px;
   --radius-2: 12px;
   --radius-3: 20px;
@@ -70,6 +73,26 @@
   --duration-hop: 400ms;
   --duration-drop: 620ms;
   --duration-crossfade: 700ms;
+  --duration-swap: 350ms;
+  --duration-reveal: 900ms;
+  --duration-roll: 800ms;
+  --duration-count: 500ms;
+  --duration-tally: 1s; /* one on/off cycle a second, in step with the REC counter */
+  --duration-hop-in: 1.8s;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-drop: cubic-bezier(0.3, 0, 0.4, 1);
+  --ease-pop: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-tally: steps(1, end);
+  --ease-linear: linear;
+  --ease-reveal: cubic-bezier(0.33, 0, 0.15, 1); /* eases out of rest and settles softly, like a hop landing */
+  --ease-hop-fall: cubic-bezier(0.5, 0, 0.9, 0.6);
+  --ease-hop-rise: cubic-bezier(0.2, 0.5, 0.5, 1);
+  --ease-hop-drop: cubic-bezier(0.5, 0, 0.8, 0.5);
+
+  /* Services D1 progress line: the four step border tints, left to right */
+
+  /* Fine grain laid over the large, dark glows: it dithers the 8-bit steps that otherwise show as bands. */
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .05 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --gradient-steps: linear-gradient(90deg, var(--color-step-line-1), var(--color-step-line-2) 33%, var(--color-step-line-3) 66%, var(--color-step-line-4));
 }

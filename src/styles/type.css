@@ -25,6 +25,11 @@
 .t-h2 em {
   font-style: italic;
   color: var(--color-text-emphasis);
+
+  /* The italic face has different ascent and descent from the roman (and its fallback differs again), which can
+     make a mixed line taller than its line-height and then shrink back when the font loads: a layout shift.
+     A zero line-height keeps the italic inside the line the roman sets, so the swap moves nothing. */
+  line-height: 0;
 }
 
 .t-h3,

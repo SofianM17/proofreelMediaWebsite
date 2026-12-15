@@ -28,8 +28,10 @@ src/
   styles/tokens/   primitives.css (raw values) -> semantic.css (roles) -> breakpoints.css
   styles/          fonts.css (generated), base.css, type.css, layout.css, global.css
   content/         copy as typed data: pricing, faq, niches, services, about, work, nav
-  components/      Logo, LogoIcon, Header, Footer, SkipLink, Button, PlayMark, ReelTile
+  components/      Logo, LogoIcon, Header, Footer, SkipLink, Button, PlayMark, ReelTile, ServiceIcon
   components/sections/  one file per landing section (Hero, Work, WhoWeWorkWith, Services, Pricing, About, Faq, ClosingCta)
+  scripts/         progressive enhancement, one module per component (nav, hero, services, pricing, faq, count-up,
+                   footer). Every page works without them; motion pieces check prefers-reduced-motion first.
   layouts/Base.astro   head, SEO/OG tags, JSON-LD, page shell
   lib/             site.ts (business facts), schema.ts, seo.ts
   pages/           index.astro, work/baseline-energy.astro, 404.astro

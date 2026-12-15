@@ -1,14 +1,35 @@
 ---
 /**
- * FAQ: every question as a native <details>, one open at a time (name="faq"). Works without JS; Phase 3 adds the
- * Pricing / Process / Delivery tabs on top using each item's topic.
+ * FAQ: every question as a native <details>, one open at a time (name="faq"). Without JS every question shows.
+ * With JS (src/scripts/faq.ts) the Pricing / Process / Delivery tabs appear on top, following the ARIA tabs pattern
+ * (arrow keys, Home and End), and filter the list by each item's topic.
  */
-import { faq } from '../../content/faq';
+import { faq, type FaqTopic } from '../../content/faq';
+const topics = [...new Set(faq.map((item) => item.topic))] as FaqTopic[];
 ---
 <section id="faq" class="section" aria-labelledby="faq-h">
   <div class="faq">
     <h2 id="faq-h" class="t-h2">Questions, <em>answered</em>.</h2>
-    <div class="faq__list">
+    <div class="ftabs" role="tablist" aria-label="Question topics" hidden data-faq-tabs>
+      {
+        topics.map((topic, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`faq-tab-${i}`}
+            class:list={['t-action', 'ftab', i === 0 && 'is-on']}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls="faq-panel"
+            tabindex={i === 0 ? 0 : -1}
+            data-topic={topic}
+          >
+            {topic}
+          </button>
+        ))
+      }
+      <i class="ftabs__bar" aria-hidden="true"></i>
+    </div>
+    <div class="faq__list" id="faq-panel" data-faq-panel>
       {
         faq.map((item) => (
           <details class="faq__item" name="faq" data-topic={item.topic}>
@@ -32,6 +53,11 @@ import { faq } from '../../content/faq';
   </div>
 </section>
 
+<script>
+  import { initFaq } from '../../scripts/faq';
+  initFaq();
+</script>
+
 <style>
   .faq {
     max-width: 900px;
@@ -42,7 +68,83 @@ import { faq } from '../../content/faq';
     interpolate-size: allow-keywords;
   }
 
+  /* Tabs: a sliding cornflower underline under the active tab, plus the red record dot beside it. */
+  .ftabs {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-bottom: calc(-1 * var(--space-4));
+    border-block-end: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .ftabs[hidden] {
+    display: none;
+  }
+
+  .ftab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    padding: 0 0 var(--space-1) 14px;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color var(--motion-fast) var(--motion-ease);
+  }
+
+  .ftab::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -5px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-rec);
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      transform var(--motion-base) var(--motion-ease-pop);
+  }
+
+  .ftab:hover,
+  .ftab.is-on {
+    color: var(--color-text-body);
+  }
+
+  .ftab.is-on::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ftab:focus-visible {
+    border-radius: var(--radius-1);
+  }
+
+  .ftabs__bar {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: var(--bw, 0);
+    height: var(--border-strong);
+    background-color: var(--color-accent-primary);
+    transform: translateX(var(--bl, 0));
+    transition:
+      transform var(--motion-slow) var(--motion-ease),
+      width var(--motion-slow) var(--motion-ease);
+  }
+
+  .faq__item[hidden] {
+    display: none;
+  }
+
   .faq__list {
+    position: relative;
     display: flex;
     flex-direction: column;
     border-block-start: var(--border-hairline) solid var(--color-line-subtle);

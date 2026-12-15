@@ -2,17 +2,41 @@
 import Button from '../Button.astro';
 import PlayMark from '../PlayMark.astro';
 import { site } from '../../lib/site';
+
+/**
+ * The H1's rolling phrase. The first pair is the real headline: it is what screen readers, search engines and the
+ * no-JS and reduced-motion views get. With motion allowed, src/scripts/hero.ts rolls through the others once and
+ * stops back on the first (WCAG 2.2.2: under 5 seconds of motion per change, and it ends on its own).
+ */
+const phrases = [
+  { a: 'attention', b: 'clients' },
+  { a: 'scrolls', b: 'calls' },
+  { a: 'views', b: 'bookings' },
+  { a: 'questions', b: 'consultations' },
+];
+const first = phrases[0]!;
 ---
 <section id="top" class="hero" aria-labelledby="hero-h">
-  <div class="hero__glow hero__glow--rec" aria-hidden="true"></div>
-  <div class="hero__glow hero__glow--blue" aria-hidden="true"></div>
+  <div class="orb hero__glow hero__glow--rec" aria-hidden="true"></div>
+  <div class="orb hero__glow hero__glow--blue" aria-hidden="true"></div>
   <div class="hero__inner">
     <div class="hero__copy">
       <p class="t-label">Social media reels · Calgary</p>
       <h1 id="hero-h" class="t-h1 hero__title">
-        <span>Short videos</span>
-        <span>that turn <em>attention</em></span>
-        <span>into <em>clients</em>.</span>
+        <span class="sr-only">Short videos that turn {first.a} into {first.b}.</span>
+        <span class="hero__lines" aria-hidden="true">
+          <span>Short videos</span>
+          <span
+            >that turn <span class="roll" data-roll>
+              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']}><em>{p.a}</em></span>)}
+            </span></span
+          >
+          <span
+            >into <span class="roll" data-roll>
+              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']}><em>{p.b}</em>.</span>)}
+            </span></span
+          >
+        </span>
       </h1>
       <p class="t-lead hero__lead">
         We plan, shoot, and edit reels for Calgary businesses that sell on trust, not volume, so the right people feel
@@ -29,6 +53,11 @@ import { site } from '../../lib/site';
   </div>
 </section>
 
+<script>
+  import { initHero } from '../../scripts/hero';
+  initHero();
+</script>
+
 <style>
   .hero {
     position: relative;
@@ -40,26 +69,20 @@ import { site } from '../../lib/site';
     padding: clamp(72px, 12svh, 220px) var(--layout-gutter) clamp(88px, 14svh, 260px);
   }
 
-  .hero__glow {
-    position: absolute;
-    border-radius: var(--radius-round);
-    pointer-events: none;
-  }
-
   .hero__glow--rec {
-    right: 6%;
-    top: 40px;
-    width: 520px;
-    height: 520px;
-    background: radial-gradient(circle, var(--color-glow-rec), transparent 65%);
+    right: 2%;
+    top: -40px;
+    width: 760px;
+    height: 760px;
+    background-color: var(--color-glow-rec);
   }
 
   .hero__glow--blue {
-    right: 22%;
-    top: 220px;
-    width: 460px;
-    height: 460px;
-    background: radial-gradient(circle, var(--color-glow-primary), transparent 65%);
+    right: 20%;
+    top: 160px;
+    width: 660px;
+    height: 660px;
+    background-color: var(--color-glow-primary);
   }
 
   .hero__inner {
@@ -81,9 +104,41 @@ import { site } from '../../lib/site';
     gap: 28px;
   }
 
-  .hero__title span {
-    display: block;
+  .hero__lines {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero__lines > span {
     white-space: nowrap;
+  }
+
+  /* Each roll stacks its words in one grid cell, so the slot keeps the widest word's width and nothing shifts. */
+  .roll {
+    display: inline-grid;
+    vertical-align: bottom;
+    clip-path: inset(0 -0.4em -0.26em -0.4em);
+  }
+
+  .roll__w {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(130%);
+    transition:
+      transform var(--motion-roll) var(--motion-ease-in-out),
+      opacity var(--motion-roll) var(--motion-ease-in-out),
+      visibility var(--motion-roll) var(--motion-ease-in-out);
+  }
+
+  .roll__w.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .roll__w.is-out {
+    transform: translateY(-130%);
   }
 
   .hero__lead {
@@ -109,19 +164,19 @@ import { site } from '../../lib/site';
     }
 
     .hero__glow--rec {
-      right: -30%;
+      right: -40%;
       top: auto;
-      bottom: 0;
-      width: 360px;
-      height: 360px;
+      bottom: -40px;
+      width: 500px;
+      height: 500px;
     }
 
     .hero__glow--blue {
-      right: 10%;
+      right: 0;
       top: auto;
-      bottom: -80px;
-      width: 320px;
-      height: 320px;
+      bottom: -140px;
+      width: 460px;
+      height: 460px;
     }
 
     .hero__copy {
