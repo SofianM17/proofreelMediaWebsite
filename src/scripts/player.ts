@@ -1,5 +1,8 @@
 /**
- * Reel player: a vertical feed of every reel on the page, opened from its tiles ([data-reel-sources]).
+ * Reel player: a vertical feed of reels, opened from their tiles ([data-reel-sources]).
+ * - The feed holds the pressed tile's group ([data-reel-group], one per case study): on the landing page that is
+ *   every reel of that case, including the ones the landing row leaves out (hidden [data-reel-sources] entries
+ *   after its tiles). Without a group, every reel on the page is one feed (the case study pages).
  * - Pressing a tile opens the feed at that reel and plays it. A modified click (new tab, etc.) is left alone, so
  *   the tile still behaves as the link it is.
  * - Swipe up on a phone, or scroll, use ↑ ↓ (also Page Up/Down) or the buttons on a computer, to move between
@@ -54,8 +57,9 @@ export function initPlayer(): void {
   const feed = dialog?.querySelector<HTMLElement>('[data-player-feed]');
   const count = dialog?.querySelector<HTMLElement>('[data-player-count]');
   const live = dialog?.querySelector<HTMLElement>('[data-player-live]');
-  const tiles = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-reel-sources]'));
-  if (!dialog || !feed || !count || !live || !tiles.length || typeof dialog.showModal !== 'function') return;
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-reel-sources]'));
+  const openers = all.filter((t): t is HTMLAnchorElement => t instanceof HTMLAnchorElement);
+  if (!dialog || !feed || !count || !live || !openers.length || typeof dialog.showModal !== 'function') return;
   const steps = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-player-step]'));
 
   // The same order and rules as <source> elements: the first file this browser can play, on a screen it suits.
@@ -66,7 +70,12 @@ export function initPlayer(): void {
     return (ok ?? list[list.length - 1])?.src ?? '';
   };
 
-  const total = tiles.length;
+  const groupOf = (t: HTMLElement) => t.dataset.reelGroup ?? '';
+  // The reels in the feed now, and their tiles (or hidden entries), in page order.
+  let tiles: HTMLElement[] = [];
+  let total = 0;
+  let group: string | null = null;
+  let io: IntersectionObserver | undefined;
   const reels: Reel[] = [];
   let current = -1;
   let byUser = false;
@@ -82,9 +91,9 @@ export function initPlayer(): void {
   };
 
   // One reel: the video with its controls laid over its foot, and the caption.
-  const makeReel = (tile: HTMLAnchorElement, i: number): Reel => {
+  const makeReel = (tile: HTMLElement, i: number): Reel => {
     const caption = tile.dataset.reelCaption ?? 'Reel';
-    const length = tile.querySelector('.reel__len')?.textContent ?? '';
+    const length = tile.dataset.reelLength ?? tile.querySelector('.reel__len')?.textContent ?? '';
     const slide = document.createElement('figure');
     slide.className = 'player__slide';
     slide.dataset.index = String(i);
@@ -180,16 +189,23 @@ export function initPlayer(): void {
     return { slide, video, play, src: pick(tile.dataset.reelSources) };
   };
 
-  // Build the feed once, on first open.
-  const build = () => {
-    if (reels.length) return;
+  // Build the feed for a group on open; it is kept until a tile from another group opens it.
+  const build = (g: string) => {
+    if (group === g) return;
+    io?.disconnect();
+    for (const r of reels) unload(r.video);
+    feed.replaceChildren();
+    reels.length = 0;
+    group = g;
+    tiles = all.filter((t) => groupOf(t) === g);
+    total = tiles.length;
     tiles.forEach((tile, i) => {
       const r = makeReel(tile, i);
       feed.append(r.slide);
       reels.push(r);
     });
     // Whichever slide fills most of the screen is the current reel.
-    const io = new IntersectionObserver(
+    io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) activate(Number((e.target as HTMLElement).dataset.index));
@@ -242,12 +258,13 @@ export function initPlayer(): void {
     feed.scrollTo({ top: slide.offsetTop, behavior: reduce ? 'instant' : 'smooth' });
   };
 
-  tiles.forEach((tile, i) => {
+  openers.forEach((tile) => {
     tile.setAttribute('aria-haspopup', 'dialog');
     tile.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      build();
+      build(groupOf(tile));
+      const i = tiles.indexOf(tile);
       byUser = true;
       current = -1;
       dialog.showModal();

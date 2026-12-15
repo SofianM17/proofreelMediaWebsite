@@ -5,8 +5,12 @@ import { breakpoints } from '../styles/tokens/breakpoints';
  * (screen readers get the sr-only spoken value), and without JS or with reduced motion the final numbers just show.
  */
 export function initCountUp(): void {
-  const row = document.querySelector<HTMLElement>('[data-stats]');
-  if (!row || !matchMedia(breakpoints.motionOk).matches || !('IntersectionObserver' in window)) return;
+  if (!matchMedia(breakpoints.motionOk).matches || !('IntersectionObserver' in window)) return;
+  // Each [data-stats] group (the studio numbers, then each case row) counts when it comes into view.
+  for (const row of document.querySelectorAll<HTMLElement>('[data-stats]')) countRow(row);
+}
+
+function countRow(row: HTMLElement): void {
   const els = Array.from(row.querySelectorAll<HTMLElement>('[data-count]'));
   const targets = els.map((el) => {
     const text = (el.textContent ?? '').trim();

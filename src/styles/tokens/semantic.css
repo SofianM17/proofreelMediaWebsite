@@ -108,6 +108,11 @@
   --type-number-size: 64px;
   --type-number-leading: 0.9;
 
+  /* Work section case rows: the brand name, and the smaller numbers beside it (shoot day, reels, 5x). */
+  --type-case-size: clamp(30px, 3.2vw, 44px);
+  --type-fact-size: 32px;
+  --type-fraction-scale: 0.62em;
+
   /* Services D1 (motion view only): the pinned H2 sits in a narrow column, and the step counter is a large Number. */
   --type-h2-pinned-size: clamp(32px, 3.6vw, 52px);
   --type-counter-size: clamp(88px, 9vw, 128px);
@@ -130,6 +135,7 @@
   --layout-max: 1240px;
   --layout-gutter: clamp(20px, 4vw, 32px);
   --layout-section-pad: clamp(72px, 10vw, 120px);
+  --layout-band-pad: clamp(40px, 5vw, 64px); /* a thin band, like the studio numbers */
   --layout-header-height: 81px;
   --layout-header-height-phone: 69px;
   --layout-measure: 65ch;

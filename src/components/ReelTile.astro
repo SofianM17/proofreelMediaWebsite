@@ -18,8 +18,10 @@ interface Props {
   sizes?: string;
   /** Frost the poster frame until hover or focus. Off on the case study pages. */
   frost?: boolean;
+  /** The player's feed for this tile: every reel with the same group (one per case on the landing page). */
+  group?: string;
 }
-const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true } = Astro.props;
+const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true, group } = Astro.props;
 ---
 <a
   class:list={['reel', frost && 'reel--frost']}
@@ -28,6 +30,7 @@ const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true }
   data-reel-caption={reel.caption}
   data-reel-seconds={reel.seconds}
   data-reel-poster={reel.poster.src}
+  data-reel-group={group}
 >
   <span class="reel__poster">
     <Image

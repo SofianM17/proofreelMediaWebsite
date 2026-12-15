@@ -33,6 +33,10 @@ export interface CaseStudy {
   industry: string;
   path: string;
   reels: Reel[];
+  /** Landing Work row: what the reels cover, in our words (not a claim about scripting or strategy). */
+  summary?: string;
+  /** Landing Work row: the client's effort, as Sofian gave it. */
+  effort?: { shootDays: string; shootDaysSpoken: string; reelsDelivered: number };
 }
 
 /**
@@ -50,6 +54,8 @@ export const baseline = {
   batchCount: 4,
   path: '/work/baseline-energy/',
   caseStudyPath: '/work/baseline-energy/',
+  summary: 'Electricity explained for Alberta business owners: rates, timing and the myths that cost them.',
+  effort: { shootDays: '1', shootDaysSpoken: '1', reelsDelivered: 20 },
   reels: [
     {
       slug: 'timing-gap',
@@ -94,6 +100,8 @@ export const lucid = {
   credit: 'Shot and edited with Digital Hive Solutions',
   industry: 'Capital raising and project finance advisory',
   path: '/work/lucid-strategic-intelligence/',
+  summary: 'Capital raising made plain for founders: what banks and investors look for before they fund.',
+  effort: { shootDays: '1/2', shootDaysSpoken: 'half a', reelsDelivered: 12 },
   reels: [
     {
       slug: 'runway',
@@ -145,6 +153,9 @@ export const caseStudies: CaseStudy[] = [baseline, lucid];
 /** The landing page's reels: Baseline's. */
 export const reels: Reel[] = baseline.reels;
 
+/** Baseline's result on the landing Work row. Lucid has none yet, so it shows none. */
+export const baselineProof = { value: '5x', spoken: '5 times', label: 'Instagram page growth, month over month' };
+
 export interface Stat {
   /** What is shown, e.g. "20+". */
   value: string;
@@ -155,9 +166,9 @@ export interface Stat {
 }
 
 export const workStats: Stat[] = [
-  { value: '30+', spoken: '30 plus', label: 'Reels shot and edited' },
+  { value: '50+', spoken: '50 plus', label: 'Reels shot and edited' },
   { value: '5+', spoken: '5 plus', label: 'Years filming & editing' },
-  { value: '5x', spoken: '5 times', label: 'Instagram page visits in one month', accent: true },
+  { value: '100+', spoken: '100 plus', label: 'Leads generated' },
 ];
 
 /**

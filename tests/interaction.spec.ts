@@ -174,9 +174,34 @@ test('section headings reveal once on scroll, never under reduced motion', async
 test('every work stat counts up to its real value', async ({ page }) => {
   await page.goto('/');
   const stats = page.locator('[data-stats] [data-count]');
-  await expect(stats).toHaveCount(3);
-  await stats.first().scrollIntoViewIfNeeded();
-  await expect(stats).toHaveText(['30+', '5+', '5x'], { timeout: 4000 });
+  // The studio band, then Baseline (shoot day, reels delivered, 5x), then Lucid (reels delivered; its half day is
+  // a fraction that doesn't count).
+  await expect(stats).toHaveCount(7);
+  for (const row of await page.locator('[data-stats]').all()) await row.scrollIntoViewIfNeeded();
+  await expect(stats).toHaveText(['50+', '5+', '100+', '1', '20', '5x', '12'], { timeout: 4000 });
+});
+
+test('a landing tile opens every reel of its own case, and closing returns to the landing page', async ({ page }) => {
+  await page.goto('/');
+  const dialog = page.locator('dialog.player');
+  // The Lucid row shows three tiles, but the feed holds all six of its reels, and only Lucid's.
+  const lucidTile = page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]').first();
+  await expect(page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]')).toHaveCount(3);
+  await lucidTile.scrollIntoViewIfNeeded();
+  await lucidTile.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.player__slide')).toHaveCount(6);
+  await expect(dialog.locator('[data-player-count]')).toHaveText('01 / 06');
+  await expect(dialog.locator('.player__video').first()).toHaveAttribute('src', /\/lucid-strategic-intelligence\//);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/$/);
+  // A Baseline tile then opens Baseline's feed instead.
+  const baseTile = page.locator('#work a[data-reel-group="baseline-energy"]').first();
+  await baseTile.scrollIntoViewIfNeeded();
+  await baseTile.click();
+  await expect(dialog.locator('.player__slide')).toHaveCount(4);
+  await expect(dialog.locator('.player__video').first()).toHaveAttribute('src', /\/baseline-energy\//);
 });
 
 test('footer dot hops in with motion and stays put under reduced motion', async ({ page }) => {

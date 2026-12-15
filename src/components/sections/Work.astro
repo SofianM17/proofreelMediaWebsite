@@ -1,47 +1,95 @@
 ---
 import ReelTile from '../ReelTile.astro';
 import ReelPlayer from '../ReelPlayer.astro';
-import { baseline, lucid, reels, workStats } from '../../content/work';
-// Every stat counts up when it scrolls into view (src/scripts/count-up.ts): "30+" and "5+" from 0, "5x" from 1x.
+import { baseline, baselineProof, lucid, reelLength, reelSourceList, type CaseStudy } from '../../content/work';
+/*
+ * Selected proof: one row per case, the text beside three reels, the second row mirrored (prototype "Option C").
+ * Guardrails: both cases were shot and edited with Digital Hive Solutions, nothing more (the case study pages
+ * credit them; this row doesn't, by Sofian's call). Only Baseline has a
+ * result (the 5x); Lucid shows its client effort and no result.
+ * The studio numbers are their own section above (Stats.astro).
+ * Every number counts up when its group scrolls into view (src/scripts/count-up.ts): from 0, or from 1x for the
+ * 5x. The half shoot day is shown as a fraction and doesn't count.
+ * A tile opens the player on every reel of its case (its group), the ones this row leaves out included: they are
+ * hidden entries after the tiles, so nothing extra loads until the player is opened.
+ */
+const shown = 3;
+const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null }[] = [
+  { cs: baseline, short: 'Baseline', proof: baselineProof },
+  { cs: lucid, short: 'Lucid', proof: null },
+];
 ---
 <section id="work" class="section section--raised" aria-labelledby="work-h">
   <div class="section__inner work">
-    <div class="work__head">
-      <div class="work__title">
-        <p class="t-label">{baseline.brand} · {baseline.credit}</p>
-        <h2 id="work-h" class="t-h2">Selected <em>proof</em></h2>
-      </div>
-      <a class="work__more t-action" href={baseline.caseStudyPath}>Read the {baseline.brand} story →</a>
-    </div>
+    <h2 id="work-h" class="t-h2">Selected <em>proofs</em></h2>
 
-    <ul class="work__stats" role="list" data-stats>
-      {
-        workStats.map((stat) => (
-          <li class="work__stat">
-            <span class:list={['t-number', stat.accent && 'work__stat-value--rec']}>
-              <span aria-hidden="true" data-count={stat.value.endsWith('x') ? '1' : '0'}>
-                {stat.value}
-              </span>
-              <span class="sr-only">{stat.spoken}</span>
-            </span>
-            <span class="t-label">{stat.label}</span>
-          </li>
-        ))
-      }
-    </ul>
-
-    <ul class="work__reels" role="list" aria-label={`${baseline.brand} reels`}>
-      {
-        reels.slice(0, 4).map((reel) => (
-          <li>
-            <ReelTile cs={baseline} reel={reel} href={`${baseline.path}#reel-${reel.slug}`} />
-          </li>
-        ))
-      }
-    </ul>
-    <p class="work__also t-body">
-      Also shot and edited with {lucid.agency}: <a href={lucid.path}>{lucid.brand} reels</a>.
-    </p>
+    {
+      cases.map(({ cs, short, proof }, i) => (
+        <article class:list={['row', i % 2 === 1 && 'row--flip']} aria-labelledby={`case-${cs.slug}`}>
+          <div class="row__text">
+            <p class="t-label row__meta">{cs.industry}</p>
+            <h3 id={`case-${cs.slug}`} class="row__brand">{cs.brand}</h3>
+            {cs.summary && <p class="t-body row__blurb">{cs.summary}</p>}
+            {cs.effort && (
+              <dl class="row__facts" data-stats>
+                <div>
+                  <dt class="t-label">Shoot day</dt>
+                  <dd>
+                    {cs.effort.shootDays === '1/2' ? (
+                      <span class="row__frac" aria-hidden="true"><sup>1</sup>/<sub>2</sub></span>
+                    ) : (
+                      <span aria-hidden="true" data-count="0">{cs.effort.shootDays}</span>
+                    )}
+                    <span class="sr-only">{cs.effort.shootDaysSpoken}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="t-label">Reels delivered</dt>
+                  <dd>
+                    <span aria-hidden="true" data-count="0">{cs.effort.reelsDelivered}</span>
+                    <span class="sr-only">{cs.effort.reelsDelivered}</span>
+                  </dd>
+                </div>
+                {proof && (
+                  <div class="row__proof">
+                    <dt class="t-label">{proof.label}</dt>
+                    <dd>
+                      <span aria-hidden="true" data-count="1">{proof.value}</span>
+                      <span class="sr-only">{proof.spoken}</span>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            <a class="row__more t-action" href={cs.path}>Read the {short} story →</a>
+          </div>
+          <ul class="row__reels" role="list" aria-label={`${cs.brand} reels`}>
+            {cs.reels.slice(0, shown).map((reel) => (
+              <li>
+                <ReelTile
+                  cs={cs}
+                  reel={reel}
+                  group={cs.slug}
+                  href={`${cs.path}#reel-${reel.slug}`}
+                  sizes="(max-width: 760px) 220px, 300px"
+                />
+              </li>
+            ))}
+          </ul>
+          {cs.reels.slice(shown).map((reel) => (
+            <span
+              hidden
+              data-reel-sources={JSON.stringify(reelSourceList(cs, reel))}
+              data-reel-caption={reel.caption}
+              data-reel-seconds={reel.seconds}
+              data-reel-length={reelLength(reel)}
+              data-reel-poster={reel.poster.src}
+              data-reel-group={cs.slug}
+            />
+          ))}
+        </article>
+      ))
+    }
     <ReelPlayer />
   </div>
 </section>
@@ -56,66 +104,139 @@ import { baseline, lucid, reels, workStats } from '../../content/work';
     gap: var(--space-12);
   }
 
-  .work__head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: end;
-    gap: var(--space-6);
+
+
+
+
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2.4fr);
+    gap: var(--space-12);
+    align-items: center;
+    padding-top: var(--space-12);
+    border-top: var(--border-hairline) solid var(--color-line-subtle);
   }
 
-  .work__title {
+  .row--flip {
+    grid-template-columns: minmax(0, 2.4fr) minmax(260px, 1fr);
+  }
+
+  .row__text {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-4);
   }
 
-  .work__more {
+  .row--flip .row__text {
+    order: 2;
+  }
+
+  .row__meta {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .row__brand {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: var(--weight-regular);
+    font-size: var(--type-case-size);
+    line-height: var(--type-h2-leading);
+    letter-spacing: var(--tracking-serif);
+    color: var(--color-text-heading);
+  }
+
+  .row__blurb {
+    max-width: 34ch;
+    margin: 0;
+  }
+
+  .row__facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+  }
+
+  .row__facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .row__facts dt {
+    color: var(--color-text-muted);
+  }
+
+  .row__facts dd {
+    margin: 0;
+    font-family: var(--font-number);
+    font-weight: var(--weight-heavy);
+    font-size: var(--type-fact-size);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--type-number-leading);
+    color: var(--color-text-heading);
+  }
+
+  .row__proof dd {
+    color: var(--color-accent-rec);
+  }
+
+  .row__frac {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .row__frac sup,
+  .row__frac sub {
+    font-size: var(--type-fraction-scale);
+    line-height: 1;
+  }
+
+  .row__frac sup {
+    align-self: flex-start;
+  }
+
+  .row__frac sub {
+    align-self: flex-end;
+  }
+
+  .row__more {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap-target);
     text-decoration: none;
   }
 
-  .work__also {
-    color: var(--color-text-muted);
+  .row__more:focus-visible {
+    border-radius: var(--radius-1);
   }
 
-  .work__stats {
+  .row__reels {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: var(--space-6);
-    padding: 28px 0;
-    list-style: none;
-    border-block: var(--border-hairline) solid var(--color-line-subtle);
-  }
-
-  .work__stat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .work__stat-value--rec {
-    color: var(--color-accent-rec);
-  }
-
-  .work__reels {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-6);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
   @media (--phone) {
-    .work__stats {
+    .row,
+    .row--flip {
       grid-template-columns: 1fr;
-      gap: 28px;
+      gap: var(--space-6);
+    }
+
+    .row--flip .row__text {
+      order: 0;
     }
 
     /* A swipeable row on phones: native scroll and snap, no script. */
-    .work__reels {
+    .row__reels {
       display: flex;
       gap: var(--space-4);
       margin-inline: calc(-1 * var(--space-5));
@@ -128,11 +249,11 @@ import { baseline, lucid, reels, workStats } from '../../content/work';
       scrollbar-width: none;
     }
 
-    .work__reels::-webkit-scrollbar {
+    .row__reels::-webkit-scrollbar {
       display: none;
     }
 
-    .work__reels > li {
+    .row__reels > li {
       flex: 0 0 220px;
       scroll-snap-align: start;
     }

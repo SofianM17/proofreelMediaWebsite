@@ -40,10 +40,19 @@ test('no placeholder brackets or "coming soon" in visible copy', async ({ page }
 });
 
 test('Baseline credit stays honest', async ({ page }) => {
+  // The case study pages credit Digital Hive as the agency behind both (the landing rows don't repeat it).
+  for (const path of ['/work/baseline-energy/', '/work/lucid-strategic-intelligence/']) {
+    await page.goto(path);
+    await expect(page.locator('main'), path).toContainText('Digital Hive Solutions');
+  }
   await page.goto('/');
-  await expect(page.locator('#work')).toContainText('Shot and edited with Digital Hive Solutions');
-  const text = (await page.locator('body').innerText()).toLowerCase();
-  expect(text).not.toMatch(/\bleads?\b/);
+  // The studio-wide "100+ leads generated" sits in its own band above; no lead claim may sit with the case studies.
+  const work = (await page.locator('#work').innerText()).toLowerCase();
+  expect(work).not.toMatch(/\bleads?\b/);
+  for (const path of ['/work/baseline-energy/', '/work/lucid-strategic-intelligence/']) {
+    await page.goto(path);
+    expect((await page.locator('main').innerText()).toLowerCase(), path).not.toMatch(/\bleads?\b/);
+  }
 });
 
 test('case study has one H1, breadcrumbs and links home', async ({ page }) => {
