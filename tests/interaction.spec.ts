@@ -55,6 +55,10 @@ test('motion graphics switch swaps every price and announces it', async ({ page 
     await expect(pricing.getByText(price, { exact: true }).locator('visible=true').first()).toBeVisible();
   }
   await expect(pricing.locator('[aria-live="polite"]')).toContainText('Monthly $1,560 a month');
+  // Let the crossfade finish: mid-fade the prices are part-transparent, which axe reads as low contrast.
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.querySelector('.plan--monthly .px__on')!).opacity))
+    .toBe('1');
   await axe(page, 'Pricing with motion graphics');
 
   await sw.click();

@@ -366,10 +366,12 @@ const total = pad(services.length);
     gap: 30vh;
   }
 
+  /* Holds the last card on the centre line for about as long as the others stay up before it is covered, then
+     the whole block scrolls away together. It sits inside the split, so it adds dwell, not space below. */
   .svc-stack::after {
     content: '';
     flex: none;
-    height: 0;
+    height: 35vh;
     margin-top: -10vh;
   }
 
