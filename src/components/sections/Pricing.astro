@@ -376,6 +376,11 @@ const mgOff = 'Plan prices are shown without motion graphics.';
 
   .mg-note {
     display: grid;
+    margin-top: var(--space-2);
+
+    /* The brand's italic voice is Plex Serif (Instrument Sans has no italic face, so it would be faked). */
+    font-family: var(--font-serif);
+    font-style: italic;
   }
 
   .mg-note[hidden] {
