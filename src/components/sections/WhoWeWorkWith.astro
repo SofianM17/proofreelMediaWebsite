@@ -36,11 +36,14 @@ import { niches } from '../../content/niches';
   .who__glow {
     position: absolute;
     left: -160px;
-    bottom: -320px;
+
+    /* Sits fully inside the section (the visible light is 65% of the 320px radius), so its edge never
+       meets the section's clip. */
+    bottom: -100px;
     width: 640px;
     height: 640px;
-    border-radius: var(--radius-round);
-    background: radial-gradient(circle, var(--color-glow-warm), transparent 65%);
+    background: var(--texture-grain), radial-gradient(circle, var(--color-glow-warm), transparent 65%);
+    mask-image: radial-gradient(circle, var(--color-surface-page) 30%, transparent 65%);
     pointer-events: none;
   }
 

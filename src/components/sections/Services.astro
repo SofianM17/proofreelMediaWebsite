@@ -106,7 +106,6 @@ const total = pad(services.length);
         }
       </div>
     </div>
-    <div class="svc-tail" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -132,8 +131,25 @@ const total = pad(services.length);
     top: 0;
     bottom: 0;
     width: 62%;
-    background: linear-gradient(90deg, var(--color-glow-warm-side), var(--color-glow-warm-faint) 40%, transparent);
-    mask-image: linear-gradient(180deg, transparent, var(--color-surface-page) 25%, var(--color-surface-page) 75%, transparent);
+
+    /* One flat light colour faded by an eased mask (no kinks, so no Mach bands), plus grain to dither the
+       8-bit steps a fade this dark would otherwise show as bands. */
+    background-color: var(--color-glow-warm-side);
+    background-image: var(--texture-grain);
+    mask-image:
+      linear-gradient(180deg, transparent, var(--color-black) 25%, var(--color-black) 75%, transparent),
+      linear-gradient(
+        90deg,
+        var(--color-black) 0%,
+        color-mix(in srgb, var(--color-black) 82%, transparent) 12%,
+        color-mix(in srgb, var(--color-black) 62%, transparent) 25%,
+        color-mix(in srgb, var(--color-black) 40%, transparent) 40%,
+        color-mix(in srgb, var(--color-black) 23%, transparent) 55%,
+        color-mix(in srgb, var(--color-black) 11%, transparent) 70%,
+        color-mix(in srgb, var(--color-black) 4%, transparent) 85%,
+        transparent 100%
+      );
+    mask-composite: intersect;
     pointer-events: none;
   }
 
@@ -172,10 +188,6 @@ const total = pad(services.length);
   }
 
   @media (--motion-ok) {
-    :global(html.js) .services {
-      padding-block-end: 0;
-    }
-
     :global(html.js) .services__static {
       display: none;
     }
@@ -361,9 +373,6 @@ const total = pad(services.length);
     margin-top: -10vh;
   }
 
-  .svc-tail {
-    height: 40vh;
-  }
 
   .svc-card {
     --bg: var(--color-step-1-bg);
