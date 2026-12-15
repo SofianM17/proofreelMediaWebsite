@@ -24,13 +24,7 @@ export function initReveal(): void {
     },
     { rootMargin: '0px 0px -10% 0px' },
   );
-  // Each heading arrives from a random side: below (rising), above, left or right, never the same side twice running.
-  const sides = ['up', 'down', 'left', 'right'];
-  let last = '';
   for (const h of heads) {
-    const options = sides.filter((s) => s !== last);
-    last = options[Math.floor(Math.random() * options.length)];
-    h.dataset.revealFrom = last;
     // One inner span carries the movement; the heading itself is the mask. Same text, same accessible name.
     const inner = document.createElement('span');
     inner.className = 'reveal__in';
