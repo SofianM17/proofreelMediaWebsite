@@ -1,7 +1,8 @@
 ---
 /**
  * The hero's Play-P mark as a still poster: the flat mark with its red record dot.
- * Phase 4 loads the 3D version on top of this; this still stays as the no-JS and reduced-motion view.
+ * src/scripts/gl/playmark.ts draws the 3D version over it after the first interaction and then hides the still;
+ * the still stays as the no-JS, no-WebGL, Save-Data and reduced-motion view.
  */
 ---
 <div class="mark" role="img" aria-label="ProofReel Play-P mark with a red record dot">
@@ -46,5 +47,19 @@
     height: 8px;
     border-radius: var(--radius-round);
     background-color: rgb(0 0 0 / 50%);
+  }
+
+  .mark :global(.mark__gl) {
+    position: absolute;
+    inset: -40px -60px;
+    width: calc(100% + 120px);
+    height: calc(100% + 80px);
+    max-width: none;
+  }
+
+  .mark.is-3d .mark__p,
+  .mark.is-3d .mark__dot,
+  .mark.is-3d .mark__shadow {
+    visibility: hidden;
   }
 </style>

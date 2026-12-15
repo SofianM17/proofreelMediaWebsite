@@ -19,6 +19,7 @@ const first = phrases[0]!;
 <section id="top" class="hero" aria-labelledby="hero-h">
   <div class="orb hero__glow hero__glow--rec" aria-hidden="true"></div>
   <div class="orb hero__glow hero__glow--blue" aria-hidden="true"></div>
+  <canvas class="mesh" data-mesh="hero" aria-hidden="true"></canvas>
   <div class="hero__inner">
     <div class="hero__copy">
       <p class="t-label">Social media reels · Calgary</p>
@@ -55,7 +56,10 @@ const first = phrases[0]!;
 
 <script>
   import { initHero } from '../../scripts/hero';
+  import { initMeshes, initPlayMark } from '../../scripts/meshes';
   initHero();
+  initMeshes();
+  initPlayMark();
 </script>
 
 <style>
