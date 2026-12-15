@@ -1,32 +1,99 @@
 ---
 import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
 ---
-<Base title="Page not found" noindex>
-  <section class="cut container" aria-labelledby="cut-title">
-    <p class="t-label">404 · Scene missing</p>
-    <h1 id="cut-title" class="t-h1">Cut<span class="cut__dot">.</span></h1>
-    <p class="t-lead">This page didn't make the final edit.</p>
-    <p><a class="t-action" href="/">Back to the home page</a></p>
+<Base title="Page not found" noindex minimal>
+  <!-- "Cut." is the first thing on screen here, so load its tiny subset early and avoid a swap shift. -->
+  <link
+    slot="head"
+    rel="preload"
+    href="/fonts/bricolage-condensed-800.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  <section class="cut" aria-labelledby="cut-h">
+    <div class="cut__glow" aria-hidden="true"></div>
+    <div class="cut__inner">
+      <p class="cut__word" aria-hidden="true">Cut<span class="cut__dot">.</span></p>
+      <h1 id="cut-h" class="t-h2 cut__title">This page didn't make the <em>final edit</em>.</h1>
+      <p class="t-lead cut__lead">
+        The link may be old, or the page has moved. The work, the pricing and the booking link are all still on the
+        homepage.
+      </p>
+      <div class="cut__ctas">
+        <Button href="/">Back to the homepage</Button>
+        <Button href="/#work" variant="quiet">See the work</Button>
+      </div>
+    </div>
   </section>
 </Base>
 
 <style>
   .cut {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--layout-header-height));
+    padding: var(--space-24) var(--layout-gutter);
+    overflow: clip;
+  }
+
+  .cut__glow {
+    position: absolute;
+    left: -320px;
+    bottom: -380px;
+    width: 1100px;
+    height: 900px;
+    border-radius: var(--radius-round);
+    background: radial-gradient(closest-side, var(--color-glow-rec-soft), var(--color-glow-warm-faint) 55%, transparent);
+    filter: blur(70px);
+    pointer-events: none;
+  }
+
+  .cut__inner {
+    position: relative;
+    width: 100%;
+    max-width: var(--layout-max);
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    justify-content: center;
-    min-height: calc(100svh - var(--layout-header-height));
-    padding-block: var(--layout-section-pad);
+    gap: 28px;
+  }
+
+  .cut__word {
+    font-family: var(--font-number);
+    font-weight: var(--weight-heavy);
+    font-size: var(--type-display-size);
+    line-height: var(--type-number-leading);
+    color: var(--color-text-heading);
+    user-select: none;
   }
 
   .cut__dot {
     color: var(--color-accent-rec);
   }
 
-  .cut a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
+  .cut__title {
+    max-width: 16ch;
+  }
+
+  .cut__lead {
+    max-width: 52ch;
+    color: var(--color-text-muted);
+  }
+
+  .cut__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 6px;
+  }
+
+  @media (--phone) {
+    .cut {
+      min-height: calc(100svh - var(--layout-header-height-phone));
+      padding: 72px var(--space-5);
+    }
   }
 </style>

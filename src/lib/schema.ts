@@ -1,4 +1,6 @@
 import { site } from './site';
+import { faq } from '../content/faq';
+import { priceRange } from '../content/pricing';
 
 type JsonLd = Record<string, unknown>;
 
@@ -40,7 +42,7 @@ export function localBusiness(): JsonLd {
     description: site.defaultDescription,
     email: site.email,
     image: `${site.url}${site.defaultOgImage}`,
-    priceRange: site.priceRange,
+    priceRange: priceRange(),
     parentOrganization: { '@id': orgId },
     address: {
       '@type': 'PostalAddress',
@@ -50,6 +52,32 @@ export function localBusiness(): JsonLd {
     },
     areaServed: site.areaServed.map((name) => ({ '@type': 'City', name })),
     sameAs: [site.instagram],
+  };
+}
+
+/** FAQPage: generated from the same list the page renders. */
+export function faqPage(): JsonLd {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${site.url}/#faq`,
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
+/** BreadcrumbList: Home › Work › page. */
+export function breadcrumbs(items: { name: string; path: string }[]): JsonLd {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      item: `${site.url}${item.path}`,
+    })),
   };
 }
 

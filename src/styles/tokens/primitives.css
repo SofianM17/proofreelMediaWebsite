@@ -55,7 +55,9 @@
   --radius-1: 6px;
   --radius-2: 12px;
   --radius-3: 20px;
+  --radius-4: 28px;
   --radius-pill: 999px;
+  --radius-round: 50%;
 
   /* Borders */
   --border-hairline: 1px;

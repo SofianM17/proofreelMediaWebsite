@@ -12,7 +12,8 @@ export const site = {
   region: 'AB',
   country: 'CA',
   areaServed: ['Calgary', 'Airdrie', 'Cochrane', 'Okotoks', 'Chestermere'],
-  priceRange: '$450 - $1,380',
+  /** Placeholder until the Cal.com booking page with screening questions is ready (Phase 3). */
+  bookingUrl: 'https://cal.com/',
   defaultDescription:
     'ProofReel Media plans, scripts, shoots and edits short social media reels for Calgary businesses that sell on trust, not volume.',
   defaultOgImage: '/og/default.png',

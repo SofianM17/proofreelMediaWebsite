@@ -10,6 +10,11 @@ import { graph, organization, website } from '../lib/schema';
 interface Props extends SeoProps {
   /** Page-specific schema.org nodes, added to Organization and WebSite. */
   schema?: Record<string, unknown>[];
+  /** Logo-only header and no footer (the 404). */
+  minimal?: boolean;
+  /** Section id to mark as current in the header nav. */
+  current?: string;
+  footer?: 'full' | 'slim';
 }
 
 const {
@@ -19,6 +24,9 @@ const {
   ogType = 'website',
   noindex = false,
   schema = [],
+  minimal = false,
+  current,
+  footer = 'full',
 } = Astro.props;
 
 const fullTitle = pageTitle(title);
@@ -57,13 +65,14 @@ const jsonLd = graph([organization(), website(), ...schema]);
     <meta name="twitter:image" content={ogImageUrl} />
 
     <script type="application/ld+json" set:html={jsonLd} />
+    <slot name="head" />
   </head>
   <body>
     <SkipLink />
-    <Header />
+    <Header minimal={minimal} current={current} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    {!minimal && <Footer variant={footer} />}
   </body>
 </html>

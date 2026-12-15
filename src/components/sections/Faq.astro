@@ -1,0 +1,117 @@
+---
+/**
+ * FAQ: every question as a native <details>, one open at a time (name="faq"). Works without JS; Phase 3 adds the
+ * Pricing / Process / Delivery tabs on top using each item's topic.
+ */
+import { faq } from '../../content/faq';
+---
+<section id="faq" class="section" aria-labelledby="faq-h">
+  <div class="faq">
+    <h2 id="faq-h" class="t-h2">Questions, <em>answered</em>.</h2>
+    <div class="faq__list">
+      {
+        faq.map((item) => (
+          <details class="faq__item" name="faq" data-topic={item.topic}>
+            <summary class="t-h3 faq__q">{item.question}</summary>
+            <p class="t-body faq__a">
+              {item.answer}
+              {item.link && (
+                <>
+                  {' '}
+                  <a class="faq__link" href={item.link.href}>
+                    {item.link.label}
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    interpolate-size: allow-keywords;
+  }
+
+  .faq__list {
+    display: flex;
+    flex-direction: column;
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .faq__item {
+    padding: 22px 0;
+    border-block-end: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .faq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-height: var(--tap-target);
+    list-style: none;
+    cursor: pointer;
+    color: var(--color-text-body);
+  }
+
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__q::after {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-right: var(--border-strong) solid var(--color-text-muted);
+    border-bottom: var(--border-strong) solid var(--color-text-muted);
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform var(--motion-base) var(--motion-ease);
+  }
+
+  .faq__item[open] > .faq__q::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .faq__q:focus-visible {
+    border-radius: var(--radius-1);
+  }
+
+  .faq__item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      block-size var(--motion-slow) var(--motion-ease),
+      opacity var(--motion-base) var(--motion-ease),
+      content-visibility var(--motion-slow) allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .faq__a {
+    max-width: 34em;
+    margin-top: 14px;
+    color: var(--color-text-muted);
+  }
+
+  .faq__link {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+</style>

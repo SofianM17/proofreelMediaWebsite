@@ -12,14 +12,14 @@ test('home has one H1, meta tags and structured data', async ({ page }) => {
 
   const raw = await page.locator('script[type="application/ld+json"]').textContent();
   const types = (JSON.parse(raw ?? '{}')['@graph'] as { '@type': string }[]).map((n) => n['@type']);
-  expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'ProfessionalService']));
+  expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'ProfessionalService', 'FAQPage']));
 });
 
 test('404 is noindex and links home', async ({ page }) => {
   await page.goto('/404');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Back to the home page' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: 'Back to the homepage' })).toHaveAttribute('href', '/');
 });
 
 test('fonts are self-hosted and load', async ({ page }) => {

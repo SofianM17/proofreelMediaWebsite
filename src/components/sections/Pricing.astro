@@ -1,0 +1,429 @@
+---
+/**
+ * Pricing: every price comes from src/content/pricing.ts. Without JS every price is listed and the motion graphics
+ * add-on is a plain line with its price and definition; Phase 3 turns it into the switch.
+ */
+import Button from '../Button.astro';
+import { founding, included, money, motionAddon, plan, regularTotal, total, type Plan } from '../../content/pricing';
+import { baseline } from '../../content/work';
+import { site } from '../../lib/site';
+
+const starter = plan('starter');
+const monthly = plan('monthly');
+const mini = plan('mini');
+
+const perLine = (p: Plan) =>
+  p.billing === 'monthly' ? `per month · ${money(p.perReel)} a reel` : `${money(p.perReel)} a reel · one-off`;
+---
+<section id="pricing" class="section pricing" aria-labelledby="pricing-h">
+  <div class="pricing__glow" aria-hidden="true"></div>
+  <div class="pricing__inner">
+    <div class="pricing__copy">
+      <p class="t-label">Pricing</p>
+      <h2 id="pricing-h" class="t-h2">
+        {money(starter.perReel)} a reel for our first <em>{founding.spotsWord}</em> clients.
+      </h2>
+      <p class="t-lead pricing__muted">
+        The shoot is included. Start with {starter.reels} reels, or go monthly for an even better rate. After the {
+          founding.spotsWord
+        } founding spots fill, regular rates are {money(starter.regularPerReel ?? 0)} a reel, or {
+          money(monthly.regularPerReel ?? 0)
+        } on Monthly.
+      </p>
+      <p class="t-label pricing__badge">
+        <span class="pricing__badge-dot" aria-hidden="true">●</span> Founding rate · first {founding.spots} clients
+      </p>
+      <p class="t-small">
+        Founding rates are locked in for your first {founding.lockMonths} months. Need more reels? Ask about a full-day shoot.
+      </p>
+      <div class="pricing__cta">
+        <Button href={site.bookingUrl}>Book a call</Button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__inc">
+        <p class="t-label">Every plan includes</p>
+        <ul class="panel__inc-list t-body" role="list">
+          {included.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <ul class="plans" role="list" aria-label="Plans" tabindex="0">
+        {
+          [starter, monthly, mini].map((p) => (
+            <li class:list={['plan', `plan--${p.id}`]}>
+              <div class="plan__info">
+                {p.badge && <span class="t-label plan__badge">{p.badge}</span>}
+                <h3 class="t-h3">{p.name}</h3>
+                <p class="t-body pricing__muted">{p.summary}</p>
+              </div>
+              <div class="plan__price">
+                <p class="plan__amounts">
+                  {regularTotal(p) !== undefined && (
+                    <s class="t-label plan__regular">
+                      <span class="sr-only">Regular price </span>
+                      {money(regularTotal(p) ?? 0)}
+                    </s>
+                  )}
+                  <span class="t-number">
+                    {regularTotal(p) !== undefined && <span class="sr-only">Founding price </span>}
+                    {money(total(p))}
+                  </span>
+                </p>
+                <p class:list={['t-label', p.badge && 'plan__per--accent']}>{perLine(p)}</p>
+              </div>
+              <div class="plan__inc">
+                <p class="t-label">Includes</p>
+                <ul role="list">
+                  {included.map((item) => (
+                    <li class="t-small">{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="panel__addon">
+        <p class="t-h3 panel__addon-name">
+          Add motion graphics <span class="t-label panel__addon-price">+{money(motionAddon)} a reel</span>
+        </p>
+        <p class="t-small">
+          Animated charts, maps, screens and diagrams built around your brand, like our <a href="#work"
+            >{baseline.brand} reels</a
+          >. Plan prices above don't include it.
+        </p>
+      </div>
+
+      <p class="panel__foot t-body">
+        <span><span class="panel__foot-strong">Smaller budget?</span> Try a 1-hour shoot with {mini.reels} reels.</span>
+        <span class="t-label panel__foot-price">{money(total(mini))}</span>
+      </p>
+
+      <div class="panel__cta">
+        <Button href={site.bookingUrl}>Book a call</Button>
+        <p class="t-small">A free 20-minute call.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing {
+    overflow: clip;
+  }
+
+  .pricing__glow {
+    position: absolute;
+    right: -160px;
+    top: 80px;
+    width: 640px;
+    height: 640px;
+    border-radius: var(--radius-round);
+    background: radial-gradient(circle, var(--color-glow-primary-soft), transparent 65%);
+    pointer-events: none;
+  }
+
+  .pricing__inner {
+    position: relative;
+    max-width: var(--layout-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--space-16);
+    align-items: center;
+  }
+
+  .pricing__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 520px;
+  }
+
+  .pricing__muted {
+    color: var(--color-text-muted);
+  }
+
+  .pricing__badge {
+    align-self: flex-start;
+    padding: var(--space-2) 14px;
+    color: var(--color-text-heading);
+    border: var(--border-hairline) solid var(--color-accent-rec);
+    border-radius: var(--radius-pill);
+  }
+
+  .pricing__badge-dot {
+    color: var(--color-accent-rec);
+  }
+
+  .pricing__cta {
+    padding-top: 6px;
+  }
+
+  /* The price panel */
+  .panel {
+    overflow: hidden;
+    background-color: var(--color-surface-section);
+    border: var(--border-hairline) solid var(--color-line-subtle);
+    border-radius: var(--radius-4);
+  }
+
+  .panel__inc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 26px var(--space-8);
+    border-block-end: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .panel__inc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3) var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .panel__inc-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel__inc-list li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent-primary);
+  }
+
+  .plans {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plan {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--space-8);
+  }
+
+  .plan--monthly {
+    margin: 0 var(--space-3);
+    padding: 28px var(--space-5);
+    border-radius: var(--radius-3);
+    background: linear-gradient(135deg, var(--color-plan-best-from), var(--color-plan-best-to));
+    border: var(--border-hairline) solid var(--color-plan-best-line);
+  }
+
+  .plan--mini,
+  .plan__inc,
+  .panel__cta {
+    display: none;
+  }
+
+  .plan__info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .plan__badge {
+    align-self: flex-start;
+    padding: 5px 11px;
+    color: var(--color-text-on-accent);
+    background-color: var(--color-accent-primary);
+    border-radius: var(--radius-pill);
+  }
+
+  .plan__price {
+    flex: 0 0 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .plan__amounts {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .plan__regular {
+    font-variant-numeric: tabular-nums;
+    text-decoration-color: var(--color-accent-rec);
+    text-decoration-thickness: 2px;
+  }
+
+  .plan__per--accent {
+    color: var(--color-text-link);
+  }
+
+  .panel__addon {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: var(--space-3);
+    padding: var(--space-6) var(--space-8) 28px;
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .panel__addon-price {
+    margin-left: 6px;
+    color: var(--color-text-heading);
+    white-space: nowrap;
+  }
+
+  .panel__addon a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+
+  .panel__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-5) var(--space-8);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-sunken);
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .panel__foot-strong {
+    color: var(--color-text-body);
+  }
+
+  .panel__foot-price {
+    color: var(--color-text-heading);
+  }
+
+  @media (--phone) {
+    .pricing__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+
+    .pricing__cta,
+    .panel__inc,
+    .panel__foot {
+      display: none;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      overflow: visible;
+      background: none;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .panel__addon {
+      order: -1;
+      margin: 0;
+      padding: var(--space-1) var(--space-1) 0;
+      border: 0;
+    }
+
+    /* Plans become a swipeable row: native scroll and snap, Monthly first. */
+    .plans {
+      flex-direction: row;
+      gap: var(--space-3);
+      margin: 0 calc(-1 * var(--space-5));
+      padding: 0 var(--space-5) 2px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--space-5);
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .plans::-webkit-scrollbar {
+      display: none;
+    }
+
+    .plan,
+    .plan--monthly {
+      flex: 0 0 84%;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 22px;
+      margin: 0;
+      padding: var(--space-6);
+      scroll-snap-align: start;
+      border-radius: var(--radius-3);
+    }
+
+    .plan {
+      background-color: var(--color-surface-section);
+      border: var(--border-hairline) solid var(--color-line-subtle);
+    }
+
+    .plan--monthly {
+      order: -1;
+      background: linear-gradient(135deg, var(--color-plan-best-from), var(--color-plan-best-to));
+      border-color: var(--color-plan-best-line);
+    }
+
+    .plan--mini {
+      display: flex;
+    }
+
+    .plan__price {
+      flex: 0 0 auto;
+      align-items: flex-start;
+      margin-top: auto;
+    }
+
+    .plan__inc {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 18px;
+      border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+    }
+
+    .plan__inc ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .plan__inc li {
+      padding: 5px 10px;
+      color: var(--color-text-body);
+      border: var(--border-hairline) solid var(--color-line-strong);
+      border-radius: var(--radius-pill);
+    }
+
+    .panel__cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: var(--space-5) 18px var(--space-6);
+      text-align: center;
+    }
+  }
+</style>

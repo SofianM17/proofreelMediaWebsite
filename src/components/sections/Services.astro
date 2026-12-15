@@ -1,0 +1,76 @@
+---
+/**
+ * Services: the static 01 to 04 row. This is the no-JS and reduced-motion view; Phase 3 adds the pinned counter
+ * (D1) on top of the same copy from src/content/services.ts.
+ */
+import { services } from '../../content/services';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section id="services" class="section services" aria-labelledby="services-h">
+  <div class="services__light" aria-hidden="true"></div>
+  <div class="section__inner services__inner">
+    <div class="section__head">
+      <p class="t-label">Services</p>
+      <h2 id="services-h" class="t-h2">Everything from the <em>idea</em> to the finished reel.</h2>
+    </div>
+    <ol class="services__row" role="list">
+      {
+        services.map((step, i) => (
+          <li class="step">
+            <span class="t-label step__num" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <h3 class="t-h3">{step.title}</h3>
+            <p class="t-body step__body">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .services {
+    overflow: clip;
+  }
+
+  /* "Side light": a soft blush light fading in from the left edge, like window light. */
+  .services__light {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 62%;
+    background: linear-gradient(90deg, var(--color-glow-warm-side), var(--color-glow-warm-faint) 40%, transparent);
+    mask-image: linear-gradient(180deg, transparent, var(--color-surface-page) 25%, var(--color-surface-page) 75%, transparent);
+    pointer-events: none;
+  }
+
+  .services__inner {
+    gap: var(--space-12);
+  }
+
+  .services__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: var(--space-8) 28px var(--space-8) 0;
+    border-block-end: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .step__num {
+    color: var(--color-accent-rec);
+  }
+
+  .step__body {
+    color: var(--color-text-muted);
+  }
+</style>
