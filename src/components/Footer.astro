@@ -97,12 +97,13 @@ const year = new Date().getFullYear();
 
   /* The record light. When the footer arrives (the script adds the classes, so never without JS, and never under
      reduced motion), the period in "Proof." drops onto the P, hops across the tops of r, o, o, clears the f and lands
-     in place, like the nav dot hopping between links; the REC dot blinks twice like a camera tally. Both move only
+     in place, like the nav dot hopping between links; the REC dot blinks like a camera's record light, once a
+     second for as long as the footer is on screen (the script pauses it off screen). Both move only
      transform and opacity (no layout, no shift), and the wordmark is aria-hidden, so nothing is announced. Until the
      class lands the dot simply sits in place. Offsets are in em, so the hops scale with the wordmark. */
   @media (--motion-ok) {
     .is-tally {
-      animation: tally var(--motion-tally) var(--motion-ease-tally) 400ms both;
+      animation: tally var(--motion-tally) var(--motion-ease-tally) infinite;
     }
 
     .site-footer__dot.is-hop {
@@ -193,21 +194,8 @@ const year = new Date().getFullYear();
       opacity: 1;
     }
 
-    20% {
-      opacity: 0.15;
-    }
-
-    40% {
-      opacity: 1;
-    }
-
-    60% {
-      opacity: 0.15;
-    }
-
-    80%,
-    100% {
-      opacity: 1;
+    50% {
+      opacity: 0.2;
     }
   }
 
