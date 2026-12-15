@@ -1,0 +1,24 @@
+<a class="skip t-action" href="#main">Skip to content</a>
+
+<style>
+  .skip {
+    position: absolute;
+    top: calc(-1 * var(--space-20));
+    left: var(--space-4);
+    z-index: var(--z-skip);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+    text-decoration: none;
+  }
+
+  .skip:focus,
+  .skip:hover {
+    top: var(--space-3);
+    color: var(--color-button-primary-text);
+  }
+</style>

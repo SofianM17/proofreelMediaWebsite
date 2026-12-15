@@ -1,0 +1,110 @@
+/*
+ * Layer 2: semantic tokens. Named for the job they do.
+ * Components and stylesheets use only these.
+ */
+:root {
+  /* Surfaces */
+  --color-surface-page: var(--color-near-black);
+  --color-surface-section: var(--color-charcoal);
+  --color-surface-raised: var(--color-charcoal-raised);
+
+  /* Text */
+  --color-text-heading: var(--color-bone);
+  --color-text-body: var(--color-paper);
+  --color-text-muted: var(--color-stone);
+  --color-text-on-accent: var(--color-near-black);
+  --color-text-link: var(--color-cornflower);
+  --color-text-link-hover: var(--color-paper);
+  --color-text-emphasis: var(--color-cornflower);
+
+  /* Lines */
+  --color-line-subtle: var(--color-graphite);
+  --color-line-strong: var(--color-graphite-light);
+  --color-line-control: var(--color-ash); /* 3:1+ on page and section surfaces */
+
+  /* Accents */
+  --color-accent-rec: var(--color-record-red);
+  --color-accent-primary: var(--color-cornflower);
+  --color-accent-warm: var(--color-blush);
+  --color-focus-ring: var(--color-cornflower);
+  --color-logo: var(--color-paper);
+  --color-selection-bg: var(--color-cornflower);
+  --color-selection-text: var(--color-near-black);
+
+  /* Buttons */
+  --color-button-primary-bg: var(--color-cornflower);
+  --color-button-primary-text: var(--color-near-black);
+  --color-button-primary-hover-bg: var(--color-paper);
+
+  /* Fonts by role */
+  --font-serif: var(--family-plex-serif);
+  --font-action: var(--family-archivo);
+  --font-data: var(--family-martian);
+  --font-body: var(--family-instrument);
+  --font-number: var(--family-bricolage);
+
+  /* Type roles: size, line height, tracking */
+  --type-h1-size: clamp(34px, 8.4vw, 84px);
+  --type-h1-leading: 1.02;
+  --type-h2-size: clamp(32px, 4.6vw, 64px);
+  --type-h2-leading: 1.05;
+  --type-h3-size: 15px;
+  --type-h3-leading: 1.45;
+  --type-lead-size: clamp(18px, 1.4vw, 20px);
+  --type-lead-leading: 1.5;
+  --type-body-size: 16px;
+  --type-body-leading: 1.55;
+  --type-small-size: 14px;
+  --type-small-leading: 1.5;
+  --type-label-size: 12px;
+  --type-label-leading: 1.4;
+  --type-action-size: 12px;
+  --type-action-leading: 1.45;
+  --type-number-size: 64px;
+  --type-number-leading: 0.9;
+  --tracking-serif: -0.01em;
+  --tracking-action: 0.04em;
+  --tracking-label: 0.06em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-heavy: 800;
+
+  /* Layout */
+  --layout-max: 1240px;
+  --layout-gutter: clamp(20px, 4vw, 32px);
+  --layout-section-pad: clamp(72px, 10vw, 120px);
+  --layout-header-height: 81px;
+  --layout-measure: 65ch;
+  --tap-target: 44px;
+
+  /* Focus */
+  --focus-ring-width: var(--border-strong);
+  --focus-ring-offset: 3px;
+
+  /* Layers */
+  --z-base: 0;
+  --z-raised: 1;
+  --z-header: 50;
+  --z-overlay: 100;
+  --z-skip: 200;
+
+  /* Motion */
+  --motion-fast: var(--duration-fast);
+  --motion-base: var(--duration-base);
+  --motion-slow: var(--duration-slow);
+  --motion-ease: var(--ease-standard);
+  --motion-ease-in-out: var(--ease-in-out);
+}
+
+/* One switch for every animation and transition timing on the site. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-base: 0.01ms;
+    --motion-slow: 0.01ms;
+    --duration-hop: 0.01ms;
+    --duration-drop: 0.01ms;
+    --duration-crossfade: 0.01ms;
+  }
+}

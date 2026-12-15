@@ -1,0 +1,73 @@
+/*
+ * Layer 1: primitives. Raw brand values, named for what they are.
+ * Only semantic.css may reference these. Components never do.
+ */
+:root {
+  /* Neutrals */
+  --color-near-black: #0d0d0e;
+  --color-charcoal: #161618;
+  --color-charcoal-raised: #1b1b1e;
+  --color-graphite: #2a2a2d;
+  --color-graphite-light: #3a3a3e;
+  --color-ash: #8a8884;
+  --color-stone: #9e9c98;
+  --color-paper: #f2efdf;
+  --color-bone: #f4efd4;
+
+  /* Brand colours */
+  --color-record-red: #ff4b33;
+  --color-cornflower: #84acfb;
+  --color-blush: #f7d5d0;
+
+  /* Services step tints (D1 stack, card fills and border/progress tints) */
+  --color-step-1: #161618;
+  --color-step-2: #1a1c22;
+  --color-step-3: #1f2330;
+  --color-step-4: #262d40;
+  --color-step-line-1: #2a2a2d;
+  --color-step-line-2: #2d3039;
+  --color-step-line-3: #333a4c;
+  --color-step-line-4: #3d4862;
+
+  /* Font families */
+  --family-plex-serif: "IBM Plex Serif", "IBM Plex Serif Fallback", "Times New Roman", serif;
+  --family-archivo: "Archivo Expanded", "Archivo Expanded Fallback", arial, sans-serif;
+  --family-martian: "Martian Mono", "Martian Mono Fallback", "Courier New", monospace;
+  --family-instrument: "Instrument Sans", "Instrument Sans Fallback", arial, sans-serif;
+  --family-bricolage: "Bricolage Condensed", "Bricolage Condensed Fallback", "Arial Narrow", sans-serif;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+
+  /* Radii */
+  --radius-1: 6px;
+  --radius-2: 12px;
+  --radius-3: 20px;
+  --radius-pill: 999px;
+
+  /* Borders */
+  --border-hairline: 1px;
+  --border-strong: 2px;
+
+  /* Durations and easings */
+  --duration-fast: 150ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --duration-hop: 400ms;
+  --duration-drop: 620ms;
+  --duration-crossfade: 700ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

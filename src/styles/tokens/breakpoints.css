@@ -1,0 +1,9 @@
+/*
+ * Breakpoints, the single source for media queries (PostCSS custom media).
+ * Mirrors src/styles/tokens/breakpoints.ts for scripts.
+ */
+@custom-media --phone (width <= 760px);
+@custom-media --tablet-up (width > 760px);
+@custom-media --desktop-up (width >= 1100px);
+@custom-media --motion-ok (prefers-reduced-motion: no-preference);
+@custom-media --motion-reduced (prefers-reduced-motion: reduce);

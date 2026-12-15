@@ -1,0 +1,36 @@
+---
+import { site } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="t-small">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <span aria-hidden="true"> · </span>
+      <a href={site.instagram} rel="me">Instagram {site.instagramHandle}</a>
+    </p>
+    <p class="t-small">© {year} {site.name}. {site.city}, Alberta.</p>
+    <!-- Phase 3: the "Proof." word, tally blink and REC time-on-page counter. -->
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+    padding-block: var(--space-12);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+    justify-content: space-between;
+  }
+
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+  }
+</style>

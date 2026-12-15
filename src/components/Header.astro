@@ -1,0 +1,34 @@
+---
+import Logo from './Logo.astro';
+---
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__home" href="/" aria-label="ProofReel Media, home">
+      <Logo height={32} />
+    </a>
+    <!-- Phase 2: section nav, Book a call button and the small-screen menu. -->
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: var(--color-surface-page);
+    border-block-end: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--layout-header-height);
+  }
+
+  .site-header__home {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+  }
+</style>

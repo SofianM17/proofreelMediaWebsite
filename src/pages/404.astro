@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" noindex>
+  <section class="cut container" aria-labelledby="cut-title">
+    <p class="t-label">404 · Scene missing</p>
+    <h1 id="cut-title" class="t-h1">Cut<span class="cut__dot">.</span></h1>
+    <p class="t-lead">This page didn't make the final edit.</p>
+    <p><a class="t-action" href="/">Back to the home page</a></p>
+  </section>
+</Base>
+
+<style>
+  .cut {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    justify-content: center;
+    min-height: calc(100svh - var(--layout-header-height));
+    padding-block: var(--layout-section-pad);
+  }
+
+  .cut__dot {
+    color: var(--color-accent-rec);
+  }
+
+  .cut a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+  }
+</style>

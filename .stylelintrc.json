@@ -1,0 +1,69 @@
+{
+  "extends": [
+    "stylelint-config-standard"
+  ],
+  "plugins": [
+    "stylelint-declaration-strict-value"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.astro"
+      ],
+      "customSyntax": "postcss-html"
+    }
+  ],
+  "ignoreFiles": [
+    "src/styles/fonts.css"
+  ],
+  "rules": {
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "import-notation": "string",
+    "media-feature-range-notation": "context",
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "fill",
+        "stroke",
+        "font-family",
+        "font-size",
+        "font-weight",
+        "line-height",
+        "letter-spacing",
+        "border-radius",
+        "z-index",
+        "transition-duration",
+        "animation-duration",
+        "transition-timing-function",
+        "animation-timing-function"
+      ],
+      {
+        "ignoreValues": [
+          "inherit",
+          "currentcolor",
+          "currentColor",
+          "transparent",
+          "none",
+          "0",
+          "1",
+          "auto",
+          "unset",
+          "initial",
+          "normal"
+        ],
+        "disableFix": true,
+        "message": "Use a design token (var(--...)) instead of a raw value for \"${property}\".",
+        "expandShorthand": true
+      }
+    ],
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": [
+          "global"
+        ]
+      }
+    ]
+  }
+}
