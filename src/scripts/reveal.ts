@@ -25,6 +25,11 @@ export function initReveal(): void {
     { rootMargin: '0px 0px -10% 0px' },
   );
   for (const h of heads) {
+    // One inner span carries the movement; the heading itself is the mask. Same text, same accessible name.
+    const inner = document.createElement('span');
+    inner.className = 'reveal__in';
+    inner.append(...Array.from(h.childNodes));
+    h.append(inner);
     h.dataset.reveal = '';
     io.observe(h);
   }

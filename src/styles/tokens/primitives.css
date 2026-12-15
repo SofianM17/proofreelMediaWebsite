@@ -74,7 +74,7 @@
   --duration-drop: 620ms;
   --duration-crossfade: 700ms;
   --duration-swap: 350ms;
-  --duration-reveal: 500ms;
+  --duration-reveal: 900ms;
   --duration-roll: 800ms;
   --duration-count: 500ms;
   --duration-tally: 1.6s;
@@ -85,6 +85,7 @@
   --ease-pop: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-tally: steps(1, end);
   --ease-linear: linear;
+  --ease-reveal: cubic-bezier(0.33, 0, 0.15, 1); /* eases out of rest and settles softly, like a hop landing */
   --ease-hop-fall: cubic-bezier(0.5, 0, 0.9, 0.6);
   --ease-hop-rise: cubic-bezier(0.2, 0.5, 0.5, 1);
   --ease-hop-drop: cubic-bezier(0.5, 0, 0.8, 0.5);

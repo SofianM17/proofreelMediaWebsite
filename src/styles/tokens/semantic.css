@@ -159,6 +159,7 @@
   --motion-ease-hop-drop: var(--ease-hop-drop);
   --motion-swap: var(--duration-swap);
   --motion-reveal: var(--duration-reveal);
+  --motion-ease-reveal: var(--ease-reveal);
   --motion-roll: var(--duration-roll);
   --motion-count: var(--duration-count);
   --motion-tally: var(--duration-tally);

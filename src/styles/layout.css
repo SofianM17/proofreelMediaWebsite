@@ -20,22 +20,27 @@
 
 /* Heading reveal (src/scripts/reveal.ts): a section heading rises from behind its own bottom edge, once, as it
    scrolls in. The script marks only headings that start below the fold, and only with JS and motion allowed, so
-   without either nothing is ever hidden. The clip reaches 0.3em past the box so italics and descenders stay whole. */
+   without either nothing is ever hidden. The heading is the mask (overflow: clip, padded so italics and descenders
+   stay whole, with matching negative margins so layout doesn't move) and the script wraps its words in one inner
+   span that slides up. Only that transform animates, so it runs on the compositor as smoothly as the dot hops. */
 @media (--motion-ok) {
   .t-h2[data-reveal] {
-    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
-    transition:
-      clip-path var(--motion-reveal) var(--motion-ease-pop),
-      transform var(--motion-reveal) var(--motion-ease-pop);
+    overflow: clip;
+    padding: 0.12em 0.2em 0.22em;
+    margin: -0.12em -0.2em -0.22em;
   }
 
-  .t-h2[data-reveal]:not(.is-in) {
-    clip-path: inset(-0.3em -0.3em calc(100% + 0.3em) -0.3em);
-    transform: translateY(32px);
+  .t-h2[data-reveal] > .reveal__in {
+    display: block;
+    transition: transform var(--motion-reveal) var(--motion-ease-reveal);
   }
 
-  .t-h2[data-reveal='instant'] {
+  .t-h2[data-reveal='instant'] > .reveal__in {
     transition: none;
+  }
+
+  .t-h2[data-reveal]:not(.is-in) > .reveal__in {
+    transform: translateY(110%);
   }
 }
 
