@@ -163,8 +163,10 @@ const first = phrases[0]!;
 
   @media (--phone) {
     .hero {
+      /* Copy sits a set distance under the header on every phone, rather than drifting down on tall ones. */
+      justify-content: flex-start;
       min-height: calc(min(100svh, 844px) - var(--layout-header-height-phone));
-      padding: var(--space-10) var(--space-5);
+      padding: var(--space-8) var(--space-5) var(--space-10);
     }
 
     .hero__glow--rec {

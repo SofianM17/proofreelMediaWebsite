@@ -88,4 +88,11 @@
   .section {
     padding-inline: var(--space-5);
   }
+
+  /* Two sections on the same background read as one space: the gap between them is one section pad, not two.
+     (Scripts sit between some sections in the markup.) */
+  .section:not(.section--raised) + .section:not(.section--raised),
+  .section:not(.section--raised) + script + .section:not(.section--raised) {
+    padding-top: 0;
+  }
 }

@@ -493,9 +493,16 @@ const total = pad(services.length);
       padding-bottom: var(--space-6);
     }
 
+    /* The stack starts close under the tabs; as the page scrolls, the first card drifts down to the centre line
+       and pins there (it is sticky at --svc-ctop). */
     .svc-split {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--svc-gapv);
+      gap: var(--space-6);
+    }
+
+    /* No dwell under the last card on phones: it pins, then the stack scrolls away, leaving one section pad. */
+    .svc-stack::after {
+      display: none;
     }
 
     .svc-split::after {
