@@ -244,7 +244,7 @@ test('case study reels are tiles that open the shared player and load no video u
   const tiles = page.locator('.cs-reels a[data-reel-sources]');
   await expect(tiles).toHaveCount(4);
   // Without JS each tile is a link to its own video file.
-  await expect(tiles.first()).toHaveAttribute('href', /\/baseline-energy\/timing-gap\.mp4$/);
+  await expect(tiles.first()).toHaveAttribute('href', /\/baseline-energy\/timing-gap-v2\.mp4$/);
   await page.mouse.wheel(0, 3000);
   await page.waitForTimeout(500);
   expect(mp4s).toEqual([]);
@@ -270,6 +270,24 @@ test('clicking the background around the reel closes the player', async ({ page,
   await page.mouse.click(120, 400);
   await expect(dialog).toBeHidden();
   await expect(page.locator('.player__video[src]')).toHaveCount(0);
+});
+
+test('closing mid-scroll stops the sound and gives the page its scroll back', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On phones the reel fills the screen');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  const tile = page.locator('a[data-reel-sources]').first();
+  await tile.scrollIntoViewIfNeeded();
+  await tile.click();
+  const dialog = page.locator('dialog.player');
+  await expect(dialog).toBeVisible();
+  await page.mouse.move(120, 400);
+  await page.mouse.wheel(0, 900);
+  await page.mouse.click(120, 400);
+  await expect(dialog).not.toHaveAttribute('open');
+  await expect(page.locator('.player__video[src]')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test('a volume key after opening with the mouse shows no focus ring in the player', async ({ page, isMobile }) => {

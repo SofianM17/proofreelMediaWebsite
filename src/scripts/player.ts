@@ -80,6 +80,33 @@ export function initPlayer(): void {
   let current = -1;
   let byUser = false;
 
+  // The reel a visitor opens fades in, sound included, and the one playing when they leave fades out. Volume moves
+  // on a squared curve because loudness is heard logarithmically. Swiping between reels doesn't fade. Where volume
+  // is read-only (iOS) only the picture fades.
+  const FADE_IN_MS = 800;
+  const FADE_OUT_MS = 450;
+  let fadeNext = false;
+  let closing = false;
+  const ramp = (v: HTMLVideoElement, from: number, to: number, ms: number, done?: () => void) => {
+    const t0 = performance.now();
+    const set = (level: number) => {
+      v.volume = Math.min(1, Math.max(0, level * level));
+    };
+    set(from);
+    // The frame time can be a little earlier than t0, so k is clamped at both ends (an unclamped k below 0 once
+    // pushed the volume past 1, threw, and left the player stuck half closed).
+    const step = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      set(from + (to - from) * k);
+      if (k < 1 && !(to > from && v.paused)) requestAnimationFrame(step);
+      else {
+        if (to > from) v.volume = 1;
+        done?.();
+      }
+    };
+    requestAnimationFrame(step);
+  };
+
   const toggle = (v: HTMLVideoElement) => {
     if (v.paused) {
       void v.play().catch(() => {
@@ -169,6 +196,11 @@ export function initPlayer(): void {
       const at = clock(video.currentTime);
       time.textContent = `${at} / ${length}`;
       seek.setAttribute('aria-valuetext', `${at} of ${length}`);
+    });
+    video.addEventListener('play', () => {
+      if (!fadeNext) return;
+      fadeNext = false;
+      ramp(video, 0, 1, FADE_IN_MS);
     });
     video.addEventListener('volumechange', () => {
       mute.setAttribute('aria-pressed', String(video.muted));
@@ -267,6 +299,9 @@ export function initPlayer(): void {
       const i = tiles.indexOf(tile);
       byUser = true;
       current = -1;
+      fadeNext = true;
+      closing = false;
+      dialog.classList.remove('is-closing');
       dialog.showModal();
       feed.scrollTo({ top: reels[i].slide.offsetTop, behavior: 'instant' });
       activate(i);
@@ -298,13 +333,38 @@ export function initPlayer(): void {
     }
   });
 
-  dialog.querySelector('[data-player-close]')?.addEventListener('click', () => dialog.close());
+  // Leaving fades the player and the playing reel's sound out together, then closes. Esc takes the same path.
+  const leave = () => {
+    if (closing || !dialog.open) return;
+    const v = reels[current]?.video;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce && (!v || v.paused)) {
+      dialog.close();
+      return;
+    }
+    closing = true;
+    dialog.classList.add('is-closing');
+    const finish = () => {
+      if (closing) dialog.close();
+    };
+    if (v && !v.paused) ramp(v, Math.sqrt(v.volume), 0, FADE_OUT_MS, finish);
+    // Closes on time even if the sound's fade never finishes (a paused or throttled frame loop).
+    setTimeout(finish, FADE_OUT_MS + 100);
+  };
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    leave();
+  });
+  dialog.querySelector('[data-player-close]')?.addEventListener('click', leave);
   // A click on the dark background around a reel (not the video, its controls or caption) closes too.
   dialog.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (t === dialog || t === feed || t.classList.contains('player__slide')) dialog.close();
+    if (t === dialog || t === feed || t.classList.contains('player__slide')) leave();
   });
   dialog.addEventListener('close', () => {
+    closing = false;
+    fadeNext = false;
+    dialog.classList.remove('is-closing');
     byUser = false;
     current = -1;
     if (document.fullscreenElement) void document.exitFullscreen();

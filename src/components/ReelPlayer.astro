@@ -57,6 +57,31 @@
     background-color: var(--color-surface-scrim-strong);
   }
 
+  /* Opening eases in: the dark layer and the reel fade up together while the reel settles from just below. */
+  .player[open],
+  .player[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--motion-crossfade) var(--motion-ease);
+  }
+
+  /* Leaving fades it back out (player.ts waits for the fade, and the sound's, before closing). */
+  .player[open].is-closing,
+  .player[open].is-closing::backdrop {
+    opacity: 0;
+    transition-duration: var(--motion-fade-out);
+  }
+
+  @starting-style {
+    .player[open],
+    .player[open]::backdrop {
+      opacity: 0;
+    }
+
+    .player[open] .player__feed {
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+
   /* One reel per screen; scroll snapping makes each swipe, wheel turn or key press land on the next reel. */
   .player__feed {
     height: 100%;
@@ -64,6 +89,11 @@
     overscroll-behavior: contain;
     scroll-snap-type: y mandatory;
     scrollbar-width: none;
+  }
+
+  .player[open] .player__feed {
+    transform: none;
+    transition: transform var(--motion-crossfade) var(--motion-ease);
   }
 
   .player__feed::-webkit-scrollbar {

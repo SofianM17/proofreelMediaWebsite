@@ -157,6 +157,8 @@
   --motion-fast: var(--duration-fast);
   --motion-base: var(--duration-base);
   --motion-slow: var(--duration-slow);
+  --motion-crossfade: var(--duration-crossfade);
+  --motion-fade-out: var(--duration-fade-out);
   --motion-ease: var(--ease-standard);
   --motion-ease-in-out: var(--ease-in-out);
   --motion-ease-drop: var(--ease-drop);
@@ -184,6 +186,7 @@
     --duration-hop: 0.01ms;
     --duration-drop: 0.01ms;
     --duration-crossfade: 0.01ms;
+    --duration-fade-out: 0.01ms;
     --motion-swap: 0.01ms;
     --motion-reveal: 0.01ms;
     --motion-roll: 0.01ms;

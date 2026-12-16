@@ -176,12 +176,19 @@ export const workStats: Stat[] = [
  * - `<slug>.mp4`: 1080p H.264, plays everywhere; what phones get.
  * - `<slug>-4k-av1.mp4` / `<slug>-4k-hevc.mp4`: 4K for larger screens, AV1 first, HEVC for Safari.
  */
+/**
+ * Audio version suffix. `-v2` files have their sound normalized to -16 LUFS with peaks under -1 dBTP, so every reel
+ * plays at the same volume (E:/ProofreelMedia/web/reels/normalize.sh). Files are cached as immutable, so a change to
+ * a reel's file always gets a new name instead of overwriting the old one.
+ */
+const AUDIO_V = '-v2';
+
 export function reelSources(cs: CaseStudy, reel: Reel) {
   const base = `${site.mediaUrl}/${cs.slug}/${reel.slug}`;
   return {
-    av1: `${base}-4k-av1.mp4`,
-    hevc: `${base}-4k-hevc.mp4`,
-    h264: `${base}.mp4`,
+    av1: `${base}-4k-av1${AUDIO_V}.mp4`,
+    hevc: `${base}-4k-hevc${AUDIO_V}.mp4`,
+    h264: `${base}${AUDIO_V}.mp4`,
   };
 }
 

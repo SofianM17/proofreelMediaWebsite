@@ -73,6 +73,7 @@
   --duration-hop: 400ms;
   --duration-drop: 620ms;
   --duration-crossfade: 700ms;
+  --duration-fade-out: 450ms;
   --duration-swap: 350ms;
   --duration-reveal: 900ms;
   --duration-roll: 800ms;
