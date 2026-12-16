@@ -13,7 +13,17 @@ export function initMeshes(): void {
   const start = () => {
     for (const c of document.querySelectorAll<HTMLCanvasElement>('canvas[data-mesh]')) {
       const look = looks[c.dataset.mesh ?? ''];
-      if (look) mountMesh(c, look);
+      if (!look) continue;
+      // Each mesh takes a GPU context and a full-size buffer, so it only mounts once its section is within a screen
+      // of view (the CTA sits at the very bottom). Until it draws, the CSS orbs show, as they would anyway.
+      new IntersectionObserver(
+        (entries, io) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          mountMesh(c, look);
+        },
+        { rootMargin: '100% 0px' },
+      ).observe(c);
     }
   };
   if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });

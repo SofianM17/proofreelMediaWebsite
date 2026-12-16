@@ -2,10 +2,11 @@
  * Mesh drift: a slow WebGL1 gradient of soft colour blobs with film grain, behind the hero and the closing CTA.
  * Ported from the brand board's shader (project files, website/shader/), trimmed to the settings the site uses.
  * No library. The CSS orbs underneath stay as the fallback: the canvas only fades in once it has drawn, and if the
- * GPU drops the context (a driver reset, a GPU switch) it fades out for good and the orbs carry on. Skipped on phones, with Save-Data, and without WebGL; with reduced motion
+ * GPU drops the context it fades out for good and the orbs carry on (gl/loop.ts). Skipped on phones, with Save-Data, and without WebGL; with reduced motion
  * it draws one still frame.
  */
 import { breakpoints, saveData } from '../../styles/tokens/breakpoints';
+import { visibleLoop } from './loop';
 
 const FRAG = `precision mediump float;
 uniform vec3 u_colors[6];
@@ -81,10 +82,6 @@ export function mountMesh(canvas: HTMLCanvasElement, o: MeshOptions): void {
 
   const still = !matchMedia(breakpoints.motionOk).matches;
   const t0 = performance.now() - (o.offset ?? 0) * 1000;
-  let raf = 0;
-  let visible = false;
-  let lost = false;
-  let shown = false;
 
   // The canvas's pixel size, updated by the ResizeObserver below rather than read on every frame.
   const fit = (cssW: number, cssH: number) => {
@@ -99,44 +96,25 @@ export function mountMesh(canvas: HTMLCanvasElement, o: MeshOptions): void {
   };
   fit(canvas.clientWidth, canvas.clientHeight);
 
-  const draw = () => {
-    const t = still ? 6 + (o.offset ?? 0) : ((performance.now() - t0) / 1000) * 0.73;
-    gl.uniform4f(uScene, canvas.width, canvas.height, t, o.colors.length);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!shown) {
-      shown = true;
-      canvas.classList.add('is-on');
-    }
-  };
-  const loop = () => {
-    draw();
-    raf = requestAnimationFrame(loop);
-  };
-  const run = () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    if (lost || !visible) return;
-    if (still || document.hidden) draw();
-    else loop();
-  };
-
-  new IntersectionObserver((e) => {
-    visible = e[0]!.isIntersecting;
-    run();
-  }).observe(canvas);
-  new ResizeObserver((entries) => {
+  const ro = new ResizeObserver((entries) => {
     const box = entries[0]!.contentRect;
     fit(box.width, box.height);
-    if (!raf && visible && !lost) draw();
-  }).observe(canvas);
-  document.addEventListener('visibilitychange', run);
-  // No preventDefault: the context is never restored, so the old program can't leave a black box behind.
-  canvas.addEventListener('webglcontextlost', () => {
-    lost = true;
-    shown = false;
-    canvas.classList.remove('is-on');
-    run();
+    loop.redraw();
   });
+  const loop = visibleLoop({
+    canvas,
+    marker: canvas,
+    flag: 'is-on',
+    still,
+    draw: (now) => {
+      const t = still ? 6 + (o.offset ?? 0) : ((now - t0) / 1000) * 0.73;
+      gl.uniform4f(uScene, canvas.width, canvas.height, t, o.colors.length);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    onLost: () => ro.disconnect(),
+  });
+  ro.observe(canvas);
+  loop.start();
 }
 
 /**

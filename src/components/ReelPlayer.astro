@@ -24,6 +24,29 @@
   </button>
 </dialog>
 
+<!-- One reel of the feed: player.ts clones it per reel and fills in the caption, length and labels. -->
+<template data-player-slide>
+  <figure class="player__slide" role="group" inert>
+    <div class="player__media">
+      <video class="player__video" playsinline preload="none" width="1080" height="1920"></video>
+      <div class="player__bar">
+        <button type="button" class="player__ctl player__play" aria-label="Play">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 3.5v13l11-6.5z"></path></svg>
+        </button>
+        <input type="range" class="player__seek" min="0" step="0.1" value="0" aria-label="Seek" />
+        <span class="player__time t-label" aria-hidden="true"></span>
+        <button type="button" class="player__ctl player__mute" aria-label="Mute" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 7.5h3.5L11 3.5v13l-4.5-4H3zM13.5 6.5a5 5 0 0 1 0 7M15.5 4a8.5 8.5 0 0 1 0 12"></path></svg>
+        </button>
+        <button type="button" class="player__ctl player__full" aria-label="Full screen">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"></path></svg>
+        </button>
+      </div>
+    </div>
+    <figcaption class="player__cap t-body"><span class="player__len"></span></figcaption>
+  </figure>
+</template>
+
 <script>
   import { initPlayer } from '../scripts/player';
   import { initPreviews } from '../scripts/preview';

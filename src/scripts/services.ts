@@ -1,4 +1,5 @@
 import { breakpoints } from '../styles/tokens/breakpoints';
+import { perFrame } from './frame';
 
 /**
  * Services D1. CSS does the pinning (position: sticky) and decides whether this view shows at all; this script only
@@ -25,7 +26,6 @@ export function initServices(): void {
   const fills = Array.from(sec.querySelectorAll<HTMLElement>('[data-svc-fill]'));
   const marks = Array.from(sec.querySelectorAll<HTMLElement>('[data-svc-step]'));
   const buttons = Array.from(sec.querySelectorAll<HTMLButtonElement>('[data-svc-go]'));
-  const rolls = Array.from(sec.querySelectorAll<HTMLElement>('[data-svc-roll]'));
   const last = cards.length - 1;
   let step = -1;
   let off = 0;
@@ -33,7 +33,7 @@ export function initServices(): void {
   const setStep = (i: number) => {
     if (i === step) return;
     step = i;
-    for (const r of rolls) r.style.transform = `translateY(${-i * 0.85}em)`;
+    sec.style.setProperty('--svc-step', String(i)); // CSS rolls the counter (Services.astro)
     for (const el of marks) {
       const s = Number(el.dataset.svcStep);
       el.classList.toggle('is-on', s === i);
@@ -73,11 +73,9 @@ export function initServices(): void {
     return sign * D * (u <= 0.5 ? u * u : (1 - u) ** 2);
   };
 
-  let ticking = false;
   // Whether the section is within a screen of the viewport. Off screen the scroll handler does nothing at all.
   let near = false;
   const frame = () => {
-    ticking = false;
     const y = window.scrollY;
     const endLast = g.s0 + last * g.step - g.top + Math.max(1, g.stackH - last * g.step - g.h);
 
@@ -116,12 +114,7 @@ export function initServices(): void {
       split.style.transform = o ? `translateY(${o.toFixed(2)}px)` : '';
     }
   };
-  const request = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(frame);
-    }
-  };
+  const request = perFrame(frame);
 
   // A step button scrolls so its card sits in its pinned spot (step 1 lands just past the ease-in).
   for (const btn of buttons) {
@@ -156,13 +149,5 @@ export function initServices(): void {
   window.addEventListener('resize', relayout);
   document.fonts?.ready.then(relayout);
   // Content above growing or shrinking (images, an opened FAQ above a page's Services) moves where the stack starts.
-  let queued = false;
-  new ResizeObserver(() => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      relayout();
-    });
-  }).observe(document.body);
+  new ResizeObserver(perFrame(relayout)).observe(document.body);
 }

@@ -6,6 +6,7 @@
  * live region reads out the new prices. On phones the plans are a native scroll-snap row with position dots.
  */
 import Button from '../Button.astro';
+import PriceSwap from '../PriceSwap.astro';
 import { founding, included, money, motionAddon, plan, plans, regularTotal, total, type Plan } from '../../content/pricing';
 import { baseline } from '../../content/work';
 import { site } from '../../lib/site';
@@ -80,26 +81,17 @@ const mgOff = 'Plan prices are shown without motion graphics.';
                   {regularTotal(p) !== undefined && (
                     <s class="t-label plan__regular">
                       <span class="sr-only">Regular price </span>
-                      <span class="px">
-                        <span class="px__off">{money(regularTotal(p) ?? 0)}</span>
-                        <span class="px__on">{money(regularTotal(withMotion(p)) ?? 0)}</span>
-                      </span>
+                      <PriceSwap off={money(regularTotal(p) ?? 0)} on={money(regularTotal(withMotion(p)) ?? 0)} end />
                     </s>
                   )}
                   <span class="t-number">
                     {regularTotal(p) !== undefined && <span class="sr-only">Founding price </span>}
-                    <span class="px">
-                      <span class="px__off">{money(total(p))}</span>
-                      <span class="px__on">{money(total(withMotion(p)))}</span>
-                    </span>
+                    <PriceSwap off={money(total(p))} on={money(total(withMotion(p)))} end />
                   </span>
                 </p>
                 <p class:list={['t-label', p.badge && 'plan__per--accent']}>
                   {p.billing === 'monthly' && 'per month · '}
-                  <span class="px">
-                    <span class="px__off">{per(p)}</span>
-                    <span class="px__on">{per(withMotion(p))}</span>
-                  </span>
+                  <PriceSwap off={per(p)} on={per(withMotion(p))} />
                   {perTail(p)}
                 </p>
               </div>
@@ -128,9 +120,9 @@ const mgOff = 'Plan prices are shown without motion graphics.';
               >{baseline.brand} reels</a
             >.<span data-mg-static> Not included in the prices above.</span>
           </p>
-          <p class="t-small mg-note" aria-hidden="true" hidden data-mg-note>
-            <span class="mg-note__off">Prices shown without motion graphics.</span>
-            <span class="mg-note__on">Prices include motion graphics.</span>
+          <p class="t-small mg-note px" aria-hidden="true" hidden data-mg-note>
+            <span class="px__off">Prices shown without motion graphics.</span>
+            <span class="px__on mg-note__on">Prices include motion graphics.</span>
           </p>
         </div>
         <button type="button" role="switch" aria-checked="false" aria-labelledby="mg-label" class="mg-sw" hidden data-mg-switch>
@@ -142,10 +134,7 @@ const mgOff = 'Plan prices are shown without motion graphics.';
       <p class="panel__foot t-body">
         <span><span class="panel__foot-strong">Smaller budget?</span> {mini.reels} reels from a 1-hour shoot, scripts included.</span>
         <span class="t-label panel__foot-price">
-          <span class="px px--end">
-            <span class="px__off">{money(total(mini))}</span>
-            <span class="px__on">{money(total(withMotion(mini)))}</span>
-          </span>
+          <PriceSwap off={money(total(mini))} on={money(total(withMotion(mini)))} end />
         </span>
       </p>
 
@@ -329,37 +318,8 @@ const mgOff = 'Plan prices are shown without motion graphics.';
     color: var(--color-text-link);
   }
 
-  /* Price swap: both values share one grid cell, so the box keeps the wider one's width and crossfades in place.
-     visibility (not only opacity) keeps the hidden value out of screen readers and copied text. */
-  .px {
-    display: inline-grid;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .px > span {
-    grid-area: 1 / 1;
-    transition:
-      opacity var(--motion-swap) var(--motion-ease),
-      visibility var(--motion-swap) var(--motion-ease);
-  }
-
-  .px--end > span,
-  .plan__amounts .px > span {
-    justify-self: end;
-  }
-
-  .px__on,
-  .pricing[data-mg='on'] .px__off {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .pricing[data-mg='on'] .px__on {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .plan__regular .px > span {
+  /* The price swaps themselves are PriceSwap.astro. */
+  .plan__regular :global(.px > span) {
     text-decoration: line-through;
     text-decoration-color: var(--color-accent-rec);
     text-decoration-thickness: 2px;
@@ -397,23 +357,9 @@ const mgOff = 'Plan prices are shown without motion graphics.';
     display: none;
   }
 
-  .mg-note__off,
-  .mg-note__on {
-    grid-area: 1 / 1;
-    transition: opacity var(--motion-swap) var(--motion-ease);
-  }
-
+  /* The note swaps like a price (.px, PriceSwap.astro). */
   .mg-note__on {
     color: var(--color-text-link);
-    opacity: 0;
-  }
-
-  .pricing[data-mg='on'] .mg-note__off {
-    opacity: 0;
-  }
-
-  .pricing[data-mg='on'] .mg-note__on {
-    opacity: 1;
   }
 
   .mg-sw {
@@ -557,11 +503,11 @@ const mgOff = 'Plan prices are shown without motion graphics.';
     .plans {
       flex-direction: row;
       gap: var(--space-3);
-      margin: 0 calc(-1 * var(--space-5));
-      padding: 0 var(--space-5) 2px;
+      margin: 0 calc(-1 * var(--layout-gutter));
+      padding: 0 var(--layout-gutter) 2px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--space-5);
+      scroll-padding-inline: var(--layout-gutter);
       overscroll-behavior-x: contain;
       scrollbar-width: none;
     }

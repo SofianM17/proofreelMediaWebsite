@@ -23,6 +23,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { breakpoints } from '../../styles/tokens/breakpoints';
+import { visibleLoop } from './loop';
 
 const CREAM = 0xf0e2b8;
 const RED = 0x9a1205;
@@ -127,7 +128,8 @@ export async function mountPlayMark(host: HTMLElement): Promise<void> {
     camera.updateProjectionMatrix();
   };
   size();
-  new ResizeObserver(size).observe(canvas);
+  const ro = new ResizeObserver(size);
+  ro.observe(canvas);
 
   // Pointer tilt, eased. Tracked over the whole hero so the mark turns toward the cursor wherever it is.
   let tx = 0;
@@ -135,53 +137,41 @@ export async function mountPlayMark(host: HTMLElement): Promise<void> {
   let cx = 0;
   let cy = 0;
   const hero = host.closest('section') ?? host;
+  const ac = new AbortController();
+  const signal = ac.signal;
   hero.addEventListener('pointermove', (e) => {
     const r = host.getBoundingClientRect();
     tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 2))) * 0.45;
     ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 2))) * 0.3;
-  });
+  }, { signal });
   hero.addEventListener('pointerleave', () => {
     tx = 0;
     ty = 0;
-  });
+  }, { signal });
 
-  let raf = 0;
-  let visible = true;
-  let lost = false;
-  let shown = false;
-  let ready = false;
   const start = performance.now();
-  const frame = (now: number) => {
-    const t = (now - start) / 1000;
-    cx += (tx - cx) * 0.06;
-    cy += (ty - cy) * 0.06;
-    g.rotation.y = -0.35 + Math.sin(t * 0.6) * 0.28 + cx;
-    g.rotation.x = 0.08 + Math.sin(t * 0.45) * 0.05 + cy;
-    g.position.y = Math.sin(t * 1.1) * 0.08;
-    dot.position.y = -1.35 + Math.abs(Math.sin(t * 1.6)) * 0.35;
-    renderer.render(scene, camera);
-    if (!shown) {
-      shown = true;
-      host.classList.add('is-3d');
-    }
-    raf = visible && !lost && !document.hidden ? requestAnimationFrame(frame) : 0;
-  };
-  const run = () => {
-    if (ready && !raf && visible && !lost && !document.hidden) raf = requestAnimationFrame(frame);
-  };
-  new IntersectionObserver((e) => {
-    visible = e[0]!.isIntersecting;
-    run();
-  }).observe(host);
-  document.addEventListener('visibilitychange', run);
-  // If the GPU drops the context (a driver reset, a GPU switch), the flat still comes back for good. No
-  // preventDefault, so the context is never restored.
-  canvas.addEventListener('webglcontextlost', () => {
-    lost = true;
-    shown = false;
-    host.classList.remove('is-3d');
-    cancelAnimationFrame(raf);
-    raf = 0;
+  // Frames only while the hero is on screen; the flat still comes back for good if the GPU drops the context.
+  const loop = visibleLoop({
+    canvas,
+    target: host,
+    marker: host,
+    flag: 'is-3d',
+    draw: (now) => {
+      const t = (now - start) / 1000;
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      g.rotation.y = -0.35 + Math.sin(t * 0.6) * 0.28 + cx;
+      g.rotation.x = 0.08 + Math.sin(t * 0.45) * 0.05 + cy;
+      g.position.y = Math.sin(t * 1.1) * 0.08;
+      dot.position.y = -1.35 + Math.abs(Math.sin(t * 1.6)) * 0.35;
+      renderer.render(scene, camera);
+    },
+    onLost: () => {
+      ro.disconnect();
+      ac.abort();
+      nudge.removeEventListener('change', place);
+      renderer.dispose();
+    },
   });
   // Compile the shaders before the first frame: in parallel off the main thread where the GPU supports it, so the
   // first frame doesn't stall on them. A failure here just means they compile on that first frame instead.
@@ -190,6 +180,5 @@ export async function mountPlayMark(host: HTMLElement): Promise<void> {
   } catch {
     // Fall through: the first render compiles them.
   }
-  ready = true;
-  run();
+  loop.start();
 }

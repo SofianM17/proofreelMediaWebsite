@@ -46,7 +46,7 @@ const total = pad(services.length);
         <h2 class="t-h2 svc-pin__h">Everything from the <em>idea</em> to the finished reel.</h2>
         <div class="svc-counter" aria-hidden="true">
           <span class="svc-counter__roll"
-            ><span class="svc-counter__digits" data-svc-roll>
+            ><span class="svc-counter__digits">
               {services.map((_, i) => <span>{pad(i + 1)}</span>)}
             </span></span
           >
@@ -55,7 +55,7 @@ const total = pad(services.length);
         <ol class="svc-steps" aria-label="Steps">
           {
             services.map((step, i) => (
-              <li class="svc-steps__item" data-svc-step={i} data-svc-fill={i}>
+              <li class="svc-steps__item" style={`--sc: var(--color-step-${i + 1}-bg)`} data-svc-step={i} data-svc-fill={i}>
                 <button type="button" class="svc-steps__btn" data-svc-go={i}>
                   <span class="t-label" aria-hidden="true">
                     {pad(i + 1)}
@@ -80,7 +80,12 @@ const total = pad(services.length);
       <div class="svc-stack" data-svc-stack>
         {
           services.map((step, i) => (
-            <article class:list={['svc-card', `svc-card--${i + 1}`]} data-svc-card aria-labelledby={`svc-card-${i}`}>
+            <article
+              class="svc-card"
+              style={`--bg: var(--color-step-${i + 1}-bg); --bd: var(--color-step-${i + 1}-line)`}
+              data-svc-card
+              aria-labelledby={`svc-card-${i}`}
+            >
               <ServiceIcon name={step.icon} class="svc-card__ico" />
               <div class="svc-card__txt">
                 <p class="t-label">
@@ -246,7 +251,7 @@ const total = pad(services.length);
 
   .svc-counter__roll {
     display: inline-block;
-    height: 0.85em;
+    height: calc(var(--type-counter-leading) * 1em);
     overflow: hidden;
     font-size: var(--type-counter-size);
     line-height: var(--type-counter-leading);
@@ -255,6 +260,13 @@ const total = pad(services.length);
   .svc-counter__digits {
     display: block;
     transition: transform var(--motion-count) var(--motion-ease-in-out);
+  }
+
+  /* services.ts sets --svc-step (0 to 3); each step rolls the digits up one line. */
+  @media (--motion-ok) {
+    .svc-counter__digits {
+      transform: translateY(calc(var(--svc-step, 0) * var(--type-counter-leading) * -1em));
+    }
   }
 
   .svc-counter__digits > span {
@@ -276,26 +288,13 @@ const total = pad(services.length);
     border-block-start: var(--border-hairline) solid var(--color-line-subtle);
   }
 
+  /* Each step's colour (--sc) is set inline from its number, like the cards' --bg and --bd. */
   .svc-steps__item {
-    --sc: var(--color-step-1-bg);
-
     position: relative;
     color: var(--color-text-muted);
     border-block-end: var(--border-hairline) solid var(--color-line-subtle);
     background: linear-gradient(90deg, transparent, var(--sc)) no-repeat 0 0 / calc(var(--f, 0) * 100%) 100%;
     transition: color var(--motion-base) var(--motion-ease);
-  }
-
-  .svc-steps__item:nth-child(2) {
-    --sc: var(--color-step-2-bg);
-  }
-
-  .svc-steps__item:nth-child(3) {
-    --sc: var(--color-step-3-bg);
-  }
-
-  .svc-steps__item:nth-child(4) {
-    --sc: var(--color-step-4-bg);
   }
 
   .svc-steps__item::before {
@@ -371,11 +370,8 @@ const total = pad(services.length);
     margin-top: -10vh;
   }
 
-
+  /* --bg and --bd come inline from the step number (the markup above). */
   .svc-card {
-    --bg: var(--color-step-1-bg);
-    --bd: var(--color-step-1-line);
-
     position: sticky;
     top: var(--svc-ctop);
     height: var(--svc-ch);
@@ -389,21 +385,6 @@ const total = pad(services.length);
     border-radius: var(--radius-4);
     box-shadow: 0 -18px 40px var(--color-shadow-soft);
     transform-origin: 50% 0;
-  }
-
-  .svc-card--2 {
-    --bg: var(--color-step-2-bg);
-    --bd: var(--color-step-2-line);
-  }
-
-  .svc-card--3 {
-    --bg: var(--color-step-3-bg);
-    --bd: var(--color-step-3-line);
-  }
-
-  .svc-card--4 {
-    --bg: var(--color-step-4-bg);
-    --bd: var(--color-step-4-line);
   }
 
   .svc-card__txt {
@@ -473,7 +454,6 @@ const total = pad(services.length);
   /* Phones: a pinned tab bar under the header; under it one progress line fills as you scroll. */
   @media (--phone) {
     .services {
-      --svc-top: var(--layout-header-height-phone);
       --svc-ch: min(470px, 66svh);
       --svc-pb: 56px;
       --svc-gapv: calc((100svh - var(--svc-top) - var(--svc-pb) - var(--svc-ch)) / 2);
@@ -514,8 +494,8 @@ const total = pad(services.length);
       z-index: var(--z-raised);
       min-height: 0;
       gap: 0;
-      margin: 0 calc(-1 * var(--space-5));
-      padding: 0 var(--space-5);
+      margin: 0 calc(-1 * var(--layout-gutter));
+      padding: 0 var(--layout-gutter);
       background-color: var(--color-surface-page);
     }
 

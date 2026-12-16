@@ -142,7 +142,6 @@
   --layout-section-pad: clamp(72px, 10vw, 120px);
   --layout-band-pad: clamp(40px, 5vw, 64px); /* a thin band, like the studio numbers */
   --layout-header-height: 81px;
-  --layout-header-height-phone: 69px;
   --layout-measure: 65ch;
   --tap-target: 44px;
 
@@ -164,6 +163,8 @@
   --motion-base: var(--duration-base);
   --motion-slow: var(--duration-slow);
   --motion-crossfade: var(--duration-crossfade);
+  --motion-hop: var(--duration-hop);
+  --motion-drop: var(--duration-drop);
   --motion-fade-out: var(--duration-fade-out);
   --motion-ease: var(--ease-standard);
   --motion-ease-in-out: var(--ease-in-out);
@@ -183,16 +184,25 @@
   --motion-hop-in: var(--duration-hop-in);
 }
 
+/* Phones: 20px gutters and the shorter header. Every user of these two tokens follows, so no component needs its
+   own phone override for them. */
+@media (--phone) {
+  :root {
+    --layout-gutter: var(--space-5);
+    --layout-header-height: 69px;
+  }
+}
+
 /* One switch for every animation and transition timing on the site. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0.01ms;
     --motion-base: 0.01ms;
     --motion-slow: 0.01ms;
-    --duration-hop: 0.01ms;
-    --duration-drop: 0.01ms;
-    --duration-crossfade: 0.01ms;
-    --duration-fade-out: 0.01ms;
+    --motion-hop: 0.01ms;
+    --motion-drop: 0.01ms;
+    --motion-crossfade: 0.01ms;
+    --motion-fade-out: 0.01ms;
     --motion-swap: 0.01ms;
     --motion-reveal: 0.01ms;
     --motion-roll: 0.01ms;

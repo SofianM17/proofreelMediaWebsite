@@ -166,19 +166,19 @@ const { minimal = false, current } = Astro.props;
   .ndot.is-moving {
     transition:
       opacity var(--motion-base) var(--motion-ease),
-      transform var(--duration-hop) var(--motion-ease);
+      transform var(--motion-hop) var(--motion-ease);
   }
 
   .ndot.is-entering b {
-    animation: recdrop var(--duration-drop) var(--motion-ease-drop) both;
+    animation: recdrop var(--motion-drop) var(--motion-ease-drop) both;
   }
 
   .ndot.is-hop-a b {
-    animation: hop-a var(--duration-hop) var(--motion-ease);
+    animation: hop-a var(--motion-hop) var(--motion-ease);
   }
 
   .ndot.is-hop-b b {
-    animation: hop-b var(--duration-hop) var(--motion-ease);
+    animation: hop-b var(--motion-hop) var(--motion-ease);
   }
 
   /* While the dot sits in the button, the button's own dot stays hidden so there is only ever one. */
@@ -255,7 +255,7 @@ const { minimal = false, current } = Astro.props;
   .menu[open]::before {
     content: '';
     position: fixed;
-    inset: var(--layout-header-height-phone) 0 0;
+    inset: var(--layout-header-height) 0 0;
     z-index: var(--z-behind);
     background-color: var(--color-surface-scrim);
   }

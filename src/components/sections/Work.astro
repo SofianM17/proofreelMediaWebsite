@@ -19,6 +19,24 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
   { cs: baseline, short: 'Baseline', proof: baselineProof },
   { cs: lucid, short: 'Lucid', proof: null },
 ];
+
+/** A case row's facts, in order: shoot days, reels delivered, then its result if it has one. */
+interface Fact {
+  label: string;
+  value: string | number;
+  spoken: string | number;
+  /** Where the count-up starts (1 for a multiple like 5x). */
+  from: number;
+  proof?: boolean;
+}
+const factsOf = (cs: CaseStudy, proof: typeof baselineProof | null): Fact[] =>
+  cs.effort
+    ? [
+        { label: 'Shoot day', value: cs.effort.shootDays, spoken: cs.effort.shootDaysSpoken, from: 0 },
+        { label: 'Reels delivered', value: cs.effort.reelsDelivered, spoken: cs.effort.reelsDelivered, from: 0 },
+        ...(proof ? [{ label: proof.label, value: proof.value, spoken: proof.spoken, from: 1, proof: true }] : []),
+      ]
+    : [];
 ---
 <section id="work" class="section section--raised" aria-labelledby="work-h">
   <div class="section__inner work">
@@ -33,33 +51,19 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
             {cs.summary && <p class="t-body row__blurb">{cs.summary}</p>}
             {cs.effort && (
               <dl class="row__facts" data-stats data-enhance>
-                <div>
-                  <dt class="t-label">Shoot day</dt>
-                  <dd>
-                    {cs.effort.shootDays === '1/2' ? (
-                      <span class="row__frac" aria-hidden="true"><sup>1</sup>/<sub>2</sub></span>
-                    ) : (
-                      <span aria-hidden="true" data-count="0">{cs.effort.shootDays}</span>
-                    )}
-                    <span class="sr-only">{cs.effort.shootDaysSpoken}</span>
-                  </dd>
-                </div>
-                <div>
-                  <dt class="t-label">Reels delivered</dt>
-                  <dd>
-                    <span aria-hidden="true" data-count="0">{cs.effort.reelsDelivered}</span>
-                    <span class="sr-only">{cs.effort.reelsDelivered}</span>
-                  </dd>
-                </div>
-                {proof && (
-                  <div class="row__proof">
-                    <dt class="t-label">{proof.label}</dt>
+                {factsOf(cs, proof).map((f) => (
+                  <div class:list={[f.proof && 'row__proof']}>
+                    <dt class="t-label">{f.label}</dt>
                     <dd>
-                      <span aria-hidden="true" data-count="1">{proof.value}</span>
-                      <span class="sr-only">{proof.spoken}</span>
+                      {f.value === '1/2' ? (
+                        <span class="row__frac" aria-hidden="true"><sup>1</sup>/<sub>2</sub></span>
+                      ) : (
+                        <span aria-hidden="true" data-count={f.from}>{f.value}</span>
+                      )}
+                      <span class="sr-only">{f.spoken}</span>
                     </dd>
                   </div>
-                )}
+                ))}
               </dl>
             )}
             <a class="row__more t-action" href={cs.path}>Read the {short} story →</a>
@@ -112,11 +116,6 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
   .work {
     gap: var(--space-12);
   }
-
-
-
-
-
 
   .row {
     display: grid;
@@ -391,8 +390,8 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
     /* The side reels reach past the screen edge; clip them so the page never scrolls sideways. */
     :global(html.js) .cover .cover__stage {
       overflow-x: clip;
-      margin-inline: calc(-1 * var(--space-5));
-      width: calc(100% + 2 * var(--space-5));
+      margin-inline: calc(-1 * var(--layout-gutter));
+      width: calc(100% + 2 * var(--layout-gutter));
     }
   }
 </style>

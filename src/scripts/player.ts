@@ -30,6 +30,8 @@ interface Reel {
   video: HTMLVideoElement;
   play: HTMLButtonElement;
   src: string;
+  /** The full-size poster, set on the video only when the reel comes near the screen. */
+  poster: string;
 }
 
 const ICON = {
@@ -40,14 +42,6 @@ const ICON = {
   full: 'M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5',
 };
 
-function iconButton(cls: string, label: string, path: string): HTMLButtonElement {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = `player__ctl ${cls}`;
-  b.setAttribute('aria-label', label);
-  b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="${path}"></path></svg>`;
-  return b;
-}
 const setIcon = (b: HTMLButtonElement, path: string) => b.querySelector('path')?.setAttribute('d', path);
 
 export function initPlayer(): void {
@@ -57,7 +51,8 @@ export function initPlayer(): void {
   const live = dialog?.querySelector<HTMLElement>('[data-player-live]');
   const all = Array.from(document.querySelectorAll<HTMLElement>('[data-reel-sources]'));
   const openers = all.filter((t): t is HTMLAnchorElement => t instanceof HTMLAnchorElement);
-  if (!dialog || !feed || !count || !live || !openers.length || typeof dialog.showModal !== 'function') return;
+  const tpl = document.querySelector<HTMLTemplateElement>('template[data-player-slide]');
+  if (!dialog || !feed || !count || !live || !tpl || !openers.length || typeof dialog.showModal !== 'function') return;
   const steps = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-player-step]'));
 
   // The same order and rules as <source> elements: the first file this browser can play, on a screen it suits.
@@ -125,64 +120,48 @@ export function initPlayer(): void {
     }
   };
 
-  // One reel: the video with its controls laid over its foot, and the caption.
+  // One reel: the video with its controls laid over its foot, and the caption (ReelPlayer.astro's template).
   const makeReel = (tile: HTMLElement, i: number): Reel => {
     const caption = tile.dataset.reelCaption ?? 'Reel';
     const length = tile.dataset.reelLength ?? tile.querySelector('.reel__len')?.textContent ?? '';
-    const slide = document.createElement('figure');
-    slide.className = 'player__slide';
-    slide.dataset.index = String(i);
-    slide.setAttribute('role', 'group');
-    slide.setAttribute('aria-label', `Reel ${i + 1} of ${total}: ${caption}`);
-    slide.inert = true;
+    const slide = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const $ = <T extends Element>(sel: string) => slide.querySelector<T>(sel)!;
+    const media = $<HTMLElement>('.player__media');
+    const video = $<HTMLVideoElement>('video');
+    const play = $<HTMLButtonElement>('.player__play');
+    const seek = $<HTMLInputElement>('.player__seek');
+    const time = $<HTMLElement>('.player__time');
+    const mute = $<HTMLButtonElement>('.player__mute');
+    const full = $<HTMLButtonElement>('.player__full');
+    const cap = $<HTMLElement>('.player__cap');
+    const len = $<HTMLElement>('.player__len');
 
-    const media = document.createElement('div');
-    media.className = 'player__media';
-    const video = document.createElement('video');
-    video.className = 'player__video';
-    video.playsInline = true;
-    video.preload = 'none';
-    video.poster = tile.dataset.reelPoster ?? '';
-    video.width = 1080;
-    video.height = 1920;
+    slide.dataset.index = String(i);
+    slide.setAttribute('aria-label', `Reel ${i + 1} of ${total}: ${caption}`);
+    time.textContent = `0:00 / ${length}`;
+    seek.max = String(Number(tile.dataset.reelSeconds) || 0);
+    seek.setAttribute('aria-valuetext', `0:00 of ${length}`);
+    cap.prepend(caption);
+    if (length) len.textContent = ` ${length}`;
+    else len.remove();
+
     video.addEventListener('click', () => toggle(video));
     video.addEventListener('ended', () => {
       if (i < total - 1) go(i + 1);
     });
-
-    const bar = document.createElement('div');
-    bar.className = 'player__bar';
-    const play = iconButton('player__play', 'Play', ICON.play);
     play.addEventListener('click', () => toggle(video));
-    const time = document.createElement('span');
-    time.className = 'player__time t-label';
-    time.setAttribute('aria-hidden', 'true');
-    time.textContent = `0:00 / ${length}`;
-    const seek = document.createElement('input');
-    seek.type = 'range';
-    seek.className = 'player__seek';
-    seek.min = '0';
-    seek.max = String(Number(tile.dataset.reelSeconds) || 0);
-    seek.step = '0.1';
-    seek.value = '0';
-    seek.setAttribute('aria-label', 'Seek');
-    seek.setAttribute('aria-valuetext', `0:00 of ${length}`);
     seek.addEventListener('input', () => {
       if (video.getAttribute('src')) video.currentTime = Number(seek.value);
     });
-    const mute = iconButton('player__mute', 'Mute', ICON.volume);
-    mute.setAttribute('aria-pressed', 'false');
     mute.addEventListener('click', () => {
       video.muted = !video.muted;
     });
-    const full = iconButton('player__full', 'Full screen', ICON.full);
     full.addEventListener('click', () => {
       const vid = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
       if (document.fullscreenElement) void document.exitFullscreen();
       else if (media.requestFullscreen) void media.requestFullscreen();
       else vid.webkitEnterFullscreen?.(); // iPhone: the system's own full-screen player
     });
-    bar.append(play, seek, time, mute, full);
 
     const sync = () => {
       const on = !video.paused;
@@ -219,18 +198,7 @@ export function initPlayer(): void {
       setIcon(mute, video.muted ? ICON.muted : ICON.volume);
     });
 
-    media.append(video, bar);
-    const cap = document.createElement('figcaption');
-    cap.className = 'player__cap t-body';
-    cap.textContent = caption;
-    if (length) {
-      const span = document.createElement('span');
-      span.className = 'player__len';
-      span.textContent = ` ${length}`;
-      cap.append(span);
-    }
-    slide.append(media, cap);
-    return { slide, video, play, src: pick(tile.dataset.reelSources) };
+    return { slide, video, play, src: pick(tile.dataset.reelSources), poster: tile.dataset.reelPoster ?? '' };
   };
 
   // Build the feed for a group on open; it is kept until a tile from another group opens it.
@@ -278,6 +246,8 @@ export function initPlayer(): void {
     current = i;
     reels.forEach((r, j) => {
       r.slide.inert = j !== i;
+      // Posters are full-size frames: only the reels within two of this one fetch theirs.
+      if (Math.abs(j - i) <= 2 && !r.video.getAttribute('poster')) r.video.poster = r.poster;
       if (j === i) return;
       if (Math.abs(j - i) > 1) unload(r.video);
       else r.video.pause();

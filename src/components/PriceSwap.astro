@@ -1,0 +1,45 @@
+---
+/**
+ * A price that swaps with the motion graphics switch (Pricing.astro): both values share one grid cell, so the box
+ * keeps the wider one's width and crossfades in place. visibility (not only opacity) keeps the hidden value out of
+ * screen readers and copied text. The classes are global so other swaps in the Pricing section (its note) share
+ * them.
+ */
+interface Props {
+  off: string;
+  on: string;
+  /** Right-align both values (a price at the end of a row). */
+  end?: boolean;
+}
+const { off, on, end = false } = Astro.props;
+---
+<span class:list={['px', end && 'px--end']}><span class="px__off">{off}</span><span class="px__on">{on}</span></span>
+
+<style>
+  :global(.px) {
+    display: inline-grid;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.px > span) {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-swap) var(--motion-ease),
+      visibility var(--motion-swap) var(--motion-ease);
+  }
+
+  :global(.px--end > span) {
+    justify-self: end;
+  }
+
+  :global(.px__on),
+  :global(.pricing[data-mg='on'] .px__off) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  :global(.pricing[data-mg='on'] .px__on) {
+    opacity: 1;
+    visibility: visible;
+  }
+</style>
