@@ -87,7 +87,16 @@ export function initPlayer(): void {
   const FADE_OUT_MS = 450;
   let fadeNext = false;
   let closing = false;
+  // One fade at a time per video. A newer fade, or the player closing, ends an older one, so a fade-out that is
+  // still running can't leave a video silent the next time it plays (its volume once stuck at 0 across a reopen).
+  const fading = new Map<HTMLVideoElement, number>();
+  const endFade = (v: HTMLVideoElement) => {
+    fading.delete(v);
+    v.volume = 1;
+  };
   const ramp = (v: HTMLVideoElement, from: number, to: number, ms: number, done?: () => void) => {
+    const id = (fading.get(v) ?? 0) + 1;
+    fading.set(v, id);
     const t0 = performance.now();
     const set = (level: number) => {
       v.volume = Math.min(1, Math.max(0, level * level));
@@ -96,11 +105,12 @@ export function initPlayer(): void {
     // The frame time can be a little earlier than t0, so k is clamped at both ends (an unclamped k below 0 once
     // pushed the volume past 1, threw, and left the player stuck half closed).
     const step = (now: number) => {
+      if (fading.get(v) !== id) return;
       const k = Math.min(1, Math.max(0, (now - t0) / ms));
       set(from + (to - from) * k);
       if (k < 1 && !(to > from && v.paused)) requestAnimationFrame(step);
       else {
-        if (to > from) v.volume = 1;
+        if (to > from) endFade(v);
         done?.();
       }
     };
@@ -198,7 +208,11 @@ export function initPlayer(): void {
       seek.setAttribute('aria-valuetext', `${at} of ${length}`);
     });
     video.addEventListener('play', () => {
-      if (!fadeNext) return;
+      // Any start that isn't the opening fade plays at full volume.
+      if (!fadeNext) {
+        if (!fading.has(video)) video.volume = 1;
+        return;
+      }
       fadeNext = false;
       ramp(video, 0, 1, FADE_IN_MS);
     });
@@ -304,6 +318,13 @@ export function initPlayer(): void {
       dialog.classList.remove('is-closing');
       dialog.showModal();
       feed.scrollTo({ top: reels[i].slide.offsetTop, behavior: 'instant' });
+      // Carry on from where the tile's hover preview got to (preview.ts).
+      const at = Number(tile.dataset.resumeAt);
+      delete tile.dataset.resumeAt;
+      if (at > 0) {
+        const v = reels[i].video;
+        v.addEventListener('loadedmetadata', () => (v.currentTime = at), { once: true });
+      }
       activate(i);
       // From the keyboard (Enter on the tile, click detail 0), focus goes to the reel's play button so Space and
       // Tab work at once. From a mouse or a tap it rests on the dialog itself, which shows no focus ring, so a key
@@ -369,6 +390,7 @@ export function initPlayer(): void {
     current = -1;
     if (document.fullscreenElement) void document.exitFullscreen();
     for (const r of reels) {
+      endFade(r.video);
       unload(r.video);
       r.slide.inert = true;
     }

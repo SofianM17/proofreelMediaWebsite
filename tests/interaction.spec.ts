@@ -184,9 +184,9 @@ test('every work stat counts up to its real value', async ({ page }) => {
 test('a landing tile opens every reel of its own case, and closing returns to the landing page', async ({ page }) => {
   await page.goto('/');
   const dialog = page.locator('dialog.player');
-  // The Lucid row shows three tiles, but the feed holds all six of its reels, and only Lucid's.
+  // The Lucid carousel holds all six of its reels, and its feed holds only Lucid's.
   const lucidTile = page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]').first();
-  await expect(page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]')).toHaveCount(3);
+  await expect(page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]')).toHaveCount(6);
   await lucidTile.scrollIntoViewIfNeeded();
   await lucidTile.click();
   await expect(dialog).toBeVisible();
@@ -270,6 +270,88 @@ test('clicking the background around the reel closes the player', async ({ page,
   await page.mouse.click(120, 400);
   await expect(dialog).toBeHidden();
   await expect(page.locator('.player__video[src]')).toHaveCount(0);
+});
+
+test('each Work carousel turns by button, key and click, and its front reel opens the player', async ({ page }) => {
+  await page.goto('/');
+  const cover = page.locator('[data-cover]').first();
+  await cover.scrollIntoViewIfNeeded();
+  const items = cover.locator('[data-cover-item]');
+  const count = cover.locator('[data-cover-count]');
+  await expect(count).toHaveText('01 / 04');
+  await expect(items.nth(0)).toHaveAttribute('data-pos', '0');
+  await cover.getByRole('button', { name: 'Next reel' }).click();
+  await expect(count).toHaveText('02 / 04');
+  await expect(items.nth(1)).toHaveAttribute('data-pos', '0');
+  // Only the front reel is in the Tab order; a side reel is a preview.
+  await expect(items.nth(0).locator('a')).toHaveAttribute('tabindex', '-1');
+  await expect(items.nth(1).locator('a')).toHaveAttribute('tabindex', '0');
+  await items.nth(1).locator('a').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(count).toHaveText('01 / 04');
+  await expect(items.nth(0).locator('a')).toBeFocused();
+  // It wraps: back from the first reel is the last.
+  await page.keyboard.press('ArrowLeft');
+  await expect(count).toHaveText('04 / 04');
+  // Clicking a side reel brings it forward without opening the player.
+  // (Its outer edge: the front reel covers its inner part. Wait out the 0.7 s turn before measuring.)
+  await page.waitForTimeout(800);
+  const box = (await items.nth(0).boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.85, box.y + box.height / 2);
+  await expect(count).toHaveText('01 / 04');
+  await expect(page.locator('dialog.player')).not.toHaveAttribute('open');
+  await items.nth(0).locator('a').click();
+  await expect(page.locator('dialog.player')).toHaveAttribute('open');
+  await expect(page.locator('[data-player-count]')).toHaveText('01 / 04');
+});
+
+test('hovering a reel previews it, and clicking opens the player from the same moment', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover previews are for a mouse or trackpad');
+  await page.goto('/');
+  const cover = page.locator('[data-cover]').first();
+  await cover.scrollIntoViewIfNeeded();
+  const tile = cover.locator('[data-cover-item]').first().locator('a');
+  const box = (await tile.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  // Reduced motion keeps the poster still.
+  if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    await page.waitForTimeout(600);
+    await expect(tile.locator('video')).toHaveCount(0);
+    return;
+  }
+  await expect(tile).toHaveClass(/is-previewing/, { timeout: 8000 });
+  await expect(tile.locator('.reel__play path')).toHaveAttribute('d', /h3/);
+  await expect(tile.locator('.reel__len')).not.toHaveText('0:32', { timeout: 8000 });
+  const at = await tile.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const playing = page.locator('.player__video[src]').first();
+  await expect.poll(() => playing.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 8000 }).toBeGreaterThanOrEqual(at);
+  // Leaving the tile put its time and play badge back.
+  await expect(tile.locator('.reel__len')).toHaveText('0:32');
+  await expect(tile.locator('.reel__play path')).toHaveAttribute('d', /Z$/);
+});
+
+test('a reel faded out on close plays at full volume after the player reopens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Volume is the same on every device; one run is enough');
+  await page.goto('/');
+  const cover = page.locator('[data-cover]').first();
+  await cover.scrollIntoViewIfNeeded();
+  const dialog = page.locator('dialog.player');
+  await cover.locator('[data-cover-item]').first().locator('a').click();
+  const first = dialog.locator('.player__video').first();
+  await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused), { timeout: 8000 }).toBe(true);
+  await page.waitForTimeout(1000);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('open');
+  // Reopen on the second reel, then go back up to the first.
+  await cover.getByRole('button', { name: 'Next reel' }).click();
+  await page.waitForTimeout(800);
+  await cover.locator('[data-cover-item]').nth(1).locator('a').click();
+  await expect(dialog.locator('[data-player-count]')).toHaveText('02 / 04');
+  await page.keyboard.press('ArrowUp');
+  await expect(dialog.locator('[data-player-count]')).toHaveText('01 / 04');
+  await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused), { timeout: 8000 }).toBe(true);
+  expect(await first.evaluate((v: HTMLVideoElement) => v.volume)).toBe(1);
 });
 
 test('closing mid-scroll stops the sound and gives the page its scroll back', async ({ page, isMobile }) => {

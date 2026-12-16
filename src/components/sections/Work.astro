@@ -10,10 +10,10 @@ import { baseline, baselineProof, lucid, reelLength, reelSourceList, type CaseSt
  * The studio numbers are their own section above (Stats.astro).
  * Every number counts up when its group scrolls into view (src/scripts/count-up.ts): from 0, or from 1x for the
  * 5x. The half shoot day is shown as a fraction and doesn't count.
- * A tile opens the player on every reel of its case (its group), the ones this row leaves out included: they are
- * hidden entries after the tiles, so nothing extra loads until the player is opened.
+ * Each case's reels sit in a 3D carousel (src/scripts/cover.ts): one reel sharp in front, its neighbours turned in,
+ * dimmed and blurred behind it (the blur replaces the poster frost here). A side reel comes forward when clicked;
+ * the front one opens the player on every reel of its case. Without JS the reels are a plain scrolling row.
  */
-const shown = 3;
 const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null }[] = [
   { cs: baseline, short: 'Baseline', proof: baselineProof },
   { cs: lucid, short: 'Lucid', proof: null },
@@ -63,30 +63,37 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
             )}
             <a class="row__more t-action" href={cs.path}>Read the {short} story →</a>
           </div>
-          <ul class="row__reels" role="list" aria-label={`${cs.brand} reels`}>
-            {cs.reels.slice(0, shown).map((reel) => (
-              <li>
-                <ReelTile
-                  cs={cs}
-                  reel={reel}
-                  group={cs.slug}
-                  href={`${cs.path}#reel-${reel.slug}`}
-                  sizes="(max-width: 760px) 220px, 300px"
-                />
-              </li>
-            ))}
-          </ul>
-          {cs.reels.slice(shown).map((reel) => (
-            <span
-              hidden
-              data-reel-sources={JSON.stringify(reelSourceList(cs, reel))}
-              data-reel-caption={reel.caption}
-              data-reel-seconds={reel.seconds}
-              data-reel-length={reelLength(reel)}
-              data-reel-poster={reel.poster.src}
-              data-reel-group={cs.slug}
-            />
-          ))}
+          <div class="cover" data-cover role="group" aria-roledescription="carousel" aria-label={`${cs.brand} reels`}>
+            <ul class="cover__stage" role="list" data-cover-stage>
+              {cs.reels.map((reel, k) => (
+                <li
+                  class="cover__item"
+                  data-cover-item
+                  data-pos={k === 0 ? 0 : k === 1 ? 1 : k === cs.reels.length - 1 ? -1 : 9}
+                  aria-label={`Reel ${k + 1} of ${cs.reels.length}`}
+                >
+                  <ReelTile
+                    cs={cs}
+                    reel={reel}
+                    group={cs.slug}
+                    href={`${cs.path}#reel-${reel.slug}`}
+                    sizes="(max-width: 760px) 210px, 270px"
+                    frost={false}
+                  />
+                </li>
+              ))}
+            </ul>
+            <div class="cover__ctrl" data-cover-ctrl>
+              <button class="cover__btn" type="button" data-cover-step="-1" aria-label="Previous reel">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5"></path></svg>
+              </button>
+              <span class="cover__count t-label" aria-hidden="true" data-cover-count>01 / {String(cs.reels.length).padStart(2, '0')}</span>
+              <button class="cover__btn" type="button" data-cover-step="1" aria-label="Next reel">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5"></path></svg>
+              </button>
+            </div>
+            <p class="sr-only" aria-live="polite" data-cover-live></p>
+          </div>
         </article>
       ))
     }
@@ -96,7 +103,9 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
 
 <script>
   import { initCountUp } from '../../scripts/count-up';
+  import { initCovers } from '../../scripts/cover';
   initCountUp();
+  initCovers();
 </script>
 
 <style>
@@ -215,13 +224,148 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
     border-radius: var(--radius-1);
   }
 
-  .row__reels {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
+  /* Without JS: a plain row that scrolls sideways. With JS (the scripting query below) the reels stack into the carousel. */
+  .cover {
+    --cover-w: 270px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .cover__stage {
+    display: flex;
+    gap: var(--space-4);
+    width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .cover__item {
+    flex: 0 0 var(--cover-w);
+    scroll-snap-align: center;
+  }
+
+  /* With JS, the carousel's 3D layout applies from the first paint (positions are set in the markup), so nothing
+     shifts when cover.ts starts. */
+  @media (--scripting) {
+    .cover .cover__stage {
+      position: relative;
+      display: block;
+      height: calc(var(--cover-w) * 16 / 9);
+      overflow: visible;
+      perspective: 1200px;
+      touch-action: pan-y;
+    }
+
+    .cover .cover__item {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--cover-w);
+      margin-left: calc(var(--cover-w) / -2);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(0) scale(0.6);
+
+      /* Cards swap layers halfway through a turn, when they are side by side, so the incoming card doesn't jump
+         in front of the outgoing one the moment the turn starts. */
+      transition:
+        transform var(--motion-crossfade) var(--motion-ease-in-out),
+        opacity var(--motion-crossfade) var(--motion-ease-in-out),
+        filter var(--motion-crossfade) var(--motion-ease-in-out),
+        visibility var(--motion-crossfade) var(--motion-ease-in-out),
+        z-index 0s linear calc(var(--motion-crossfade) / 2);
+    }
+
+    .cover .cover__item[data-pos='0'] {
+      z-index: var(--z-raised-front);
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+
+    .cover .cover__item[data-pos='-1'],
+    .cover .cover__item[data-pos='1'] {
+      z-index: var(--z-raised);
+      opacity: 0.45;
+      visibility: visible;
+      filter: blur(4px);
+      cursor: pointer;
+    }
+
+    .cover .cover__item[data-pos='-1'] {
+      transform: translateX(-62%) scale(0.82) rotateY(14deg);
+    }
+
+    .cover .cover__item[data-pos='1'] {
+      transform: translateX(62%) scale(0.82) rotateY(-14deg);
+    }
+
+    /* While a finger drags the carousel, the cards follow it directly (cover.ts sets their positions). */
+    .cover.is-dragging .cover__item {
+      transition: none;
+    }
+
+    /* Side reels are only a preview: no lift, no caption hover, and their caption fades with them. */
+    .cover .cover__item:not([data-pos='0']) :global(.reel) {
+      pointer-events: none;
+    }
+  }
+
+  .cover__ctrl {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  @media not (--scripting) {
+    .cover__ctrl {
+      display: none;
+    }
+  }
+
+  .cover__count {
+    min-width: 7ch;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cover__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    border: var(--border-hairline) solid var(--color-line-strong);
+    border-radius: var(--radius-round);
+    background-color: transparent;
+    color: var(--color-text-heading);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-base) var(--motion-ease),
+      color var(--motion-base) var(--motion-ease),
+      border-color var(--motion-base) var(--motion-ease);
+  }
+
+  .cover__btn:hover {
+    border-color: var(--color-button-primary-hover-bg);
+    background-color: var(--color-button-primary-hover-bg);
+    color: var(--color-button-primary-hover-text);
+  }
+
+  .cover__btn svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   @media (--phone) {
@@ -235,27 +379,17 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
       order: 0;
     }
 
-    /* A swipeable row on phones: native scroll and snap, no script. */
-    .row__reels {
-      display: flex;
-      gap: var(--space-4);
-      margin-inline: calc(-1 * var(--space-5));
-      padding-inline: var(--space-5);
-      padding-block-end: var(--space-1);
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--space-5);
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
+    .cover {
+      --cover-w: 210px;
     }
 
-    .row__reels::-webkit-scrollbar {
-      display: none;
-    }
-
-    .row__reels > li {
-      flex: 0 0 220px;
-      scroll-snap-align: start;
+    /* The side reels reach past the screen edge; clip them so the page never scrolls sideways. */
+    @media (--scripting) {
+      .cover .cover__stage {
+        overflow-x: clip;
+        margin-inline: calc(-1 * var(--space-5));
+        width: calc(100% + 2 * var(--space-5));
+      }
     }
   }
 </style>

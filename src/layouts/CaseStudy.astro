@@ -252,9 +252,18 @@ const videos = await Promise.all(
   }
 
   @media (--desktop-up) {
+    /* Centred in the section, and a short last row is centred under the full ones. */
     .cs-reels__grid {
-      grid-template-columns: repeat(var(--reel-cols), minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
       max-width: calc(var(--reel-cols) * 320px);
+      margin-inline: auto;
+    }
+
+    .cs-reels__item {
+      flex: 0 0 calc((100% - (var(--reel-cols) - 1) * var(--space-5)) / var(--reel-cols));
     }
   }
 

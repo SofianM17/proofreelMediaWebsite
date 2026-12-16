@@ -7,3 +7,4 @@
 @custom-media --desktop-up (width >= 1100px);
 @custom-media --motion-ok (prefers-reduced-motion: no-preference);
 @custom-media --motion-reduced (prefers-reduced-motion: reduce);
+@custom-media --scripting (scripting: enabled);
