@@ -123,13 +123,15 @@ test('Services: D1 with motion, the static row under reduced motion', async ({ p
 });
 
 test('headline settles on the real H1 and keeps one accessible name', async ({ page }) => {
+  // A fake clock, so the full roll below takes no real time.
+  await page.clock.install();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
     'Short videos that turn attention into clients.',
   );
   if (!(await reducedMotion(page))) {
     // One full roll is 4 x 2.8 s; then it stops on the first pair.
-    await page.waitForTimeout(11_600);
+    await page.clock.runFor(11_600);
   }
   await expect(page.locator('.hero [data-roll]').first().locator('.is-on')).toHaveText('attention');
 });
@@ -313,7 +315,7 @@ test('hovering a reel previews it, and clicking opens the player from the same m
   const box = (await tile.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   // Reduced motion keeps the poster still.
-  if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  if (await reducedMotion(page)) {
     await page.waitForTimeout(600);
     await expect(tile.locator('video')).toHaveCount(0);
     return;

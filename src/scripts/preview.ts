@@ -6,21 +6,19 @@
  * Only with a mouse or trackpad that hovers, with motion allowed and without Save-Data. The video starts loading
  * after a short rest on the tile and plays after a longer one, so sweeping the pointer across the page does nothing.
  */
-import { breakpoints } from '../styles/tokens/breakpoints';
+import { clock } from '../lib/format';
+import { breakpoints, saveData } from '../styles/tokens/breakpoints';
 
 const PLAY = 'M3 1.5L12 7L3 12.5Z';
 const PAUSE = 'M3 1.5h3v11H3zM8 1.5h3v11H8z';
 const LOAD_MS = 300;
 const PLAY_MS = 1000;
 
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
 export function initPreviews(): void {
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (
     !matchMedia('(hover: hover) and (pointer: fine)').matches ||
     !matchMedia(breakpoints.motionOk).matches ||
-    conn?.saveData
+    saveData()
   ) {
     return;
   }
@@ -59,14 +57,20 @@ function setUp(tile: HTMLAnchorElement): void {
     return v;
   };
 
+  // Whether start() has touched the tile since the last stop(). A tile that never previewed still shows its play
+  // badge and length, so stop() leaves its DOM alone (every carousel turn stops all the side reels).
+  let active = false;
   const start = () => {
     const v = (video ??= make());
+    active = true;
     icon.setAttribute('d', PAUSE);
     void v.play().catch(() => stop());
   };
   const stop = () => {
     window.clearTimeout(loadTimer);
     window.clearTimeout(timer);
+    if (!active) return;
+    active = false;
     tile.classList.remove('is-previewing');
     icon.setAttribute('d', PLAY);
     len.textContent = length;

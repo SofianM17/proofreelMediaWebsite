@@ -9,7 +9,7 @@
  */
 import ServiceIcon from '../ServiceIcon.astro';
 import { services } from '../../content/services';
-const pad = (n: number) => String(n).padStart(2, '0');
+import { pad2 as pad } from '../../lib/format';
 const total = pad(services.length);
 ---
 <section id="services" class="section services" aria-labelledby="services-h">
@@ -35,7 +35,7 @@ const total = pad(services.length);
     </ol>
   </div>
 
-  <div class="section__inner services__motion" data-svc>
+  <div class="section__inner services__motion" data-svc data-enhance>
     <div class="svc-mhead" aria-hidden="true">
       <p class="t-label">Services</p>
       <p class="t-h2">Everything from the <em>idea</em> to the finished reel.</p>

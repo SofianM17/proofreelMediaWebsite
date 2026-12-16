@@ -12,7 +12,7 @@ import { breakpoints } from '../styles/tokens/breakpoints';
 export function initServices(): void {
   const sec = document.querySelector<HTMLElement>('[data-svc]');
   if (!sec) return;
-  // The script ran: Base.astro keeps html.js (and so D1) only for sections marked ready by the time the page loads.
+  // The script ran (data-enhance, Base.astro): D1 can stay.
   sec.classList.add('is-ready');
   if (!matchMedia(breakpoints.motionOk).matches) return;
 
@@ -59,10 +59,19 @@ export function initServices(): void {
       step: c.offsetHeight + gap,
       top: parseFloat(getComputedStyle(c).top) || 0,
       s0: stack.getBoundingClientRect().top + window.scrollY - off,
+      stackH: stack.offsetHeight,
       vh: window.innerHeight,
     };
   };
   let g = measure();
+  // How much scroll the eased lock and release take: desktop only, since on phones the tab bar pins on its own.
+  const easeD = () => (matchMedia(breakpoints.phone).matches ? 0 : Math.min(140, g.vh * 0.14));
+  // The quadratic bump around one pin edge: 0 outside it, rising to D/4 at the edge itself, signed for lock or release.
+  const bump = (y: number, at: number, D: number, sign: number) => {
+    if (!D || y <= at - D || y >= at + D) return 0;
+    const u = (y - (at - D)) / (2 * D);
+    return sign * D * (u <= 0.5 ? u * u : (1 - u) ** 2);
+  };
 
   let ticking = false;
   // Whether the section is within a screen of the viewport. Off screen the scroll handler does nothing at all.
@@ -70,7 +79,7 @@ export function initServices(): void {
   const frame = () => {
     ticking = false;
     const y = window.scrollY;
-    const endLast = g.s0 + last * g.step - g.top + Math.max(1, stack.offsetHeight - last * g.step - g.h);
+    const endLast = g.s0 + last * g.step - g.top + Math.max(1, g.stackH - last * g.step - g.h);
 
     // A step starts filling when its card's top reaches 55% of the viewport (the counter flips there too) and is
     // full once the next card is fully in view.
@@ -99,18 +108,9 @@ export function initServices(): void {
     });
 
     // Ease into and out of the pin: around the lock (y0) and release (y1) the block follows a quadratic curve over
-    // 2 * D of scroll. Desktop only: on phones the tab bar pins on its own.
-    const D = matchMedia(breakpoints.phone).matches ? 0 : Math.min(140, g.vh * 0.14);
-    const y0 = g.s0 - g.top;
-    const y1 = endLast;
-    let o = 0;
-    if (D && y > y0 - D && y < y0 + D) {
-      const u = (y - (y0 - D)) / (2 * D);
-      o = u <= 0.5 ? D * u * u : D * (1 - u) * (1 - u);
-    } else if (D && y > y1 - D && y < y1 + D) {
-      const u = (y - (y1 - D)) / (2 * D);
-      o = u <= 0.5 ? -D * u * u : -D * (1 - u) * (1 - u);
-    }
+    // 2 * D of scroll.
+    const D = easeD();
+    const o = bump(y, g.s0 - g.top, D, 1) || bump(y, endLast, D, -1);
     if (o !== off) {
       off = o;
       split.style.transform = o ? `translateY(${o.toFixed(2)}px)` : '';
@@ -127,8 +127,7 @@ export function initServices(): void {
   for (const btn of buttons) {
     btn.addEventListener('click', () => {
       const i = Number(btn.dataset.svcGo);
-      const ease = matchMedia(breakpoints.phone).matches ? 0 : Math.min(140, g.vh * 0.14);
-      window.scrollTo({ top: g.s0 + i * g.step - g.top + (i === 0 ? ease : 2), behavior: 'smooth' });
+      window.scrollTo({ top: g.s0 + i * g.step - g.top + (i === 0 ? easeD() : 2), behavior: 'smooth' });
       setStep(i);
     });
   }

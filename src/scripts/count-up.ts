@@ -7,7 +7,8 @@ import { breakpoints } from '../styles/tokens/breakpoints';
  * hidden until the row is .is-ready, so the first number anyone sees is the starting one, never the final one first.
  */
 export function initCountUp(): void {
-  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-stats]'));
+  // Each section that shows stats calls this; a row already set up is left alone.
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-stats]:not(.is-ready)'));
   if (!matchMedia(breakpoints.motionOk).matches || !('IntersectionObserver' in window)) {
     for (const row of rows) row.classList.add('is-ready');
     return;

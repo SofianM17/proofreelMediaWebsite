@@ -16,6 +16,9 @@
  * - Close, Esc, or a click on the background around the reel closes the feed.
  * Playback only ever starts from a press: nothing autoplays, with or without reduced motion.
  */
+import { clock, counter } from '../lib/format';
+import { breakpoints } from '../styles/tokens/breakpoints';
+
 interface ReelSource {
   src: string;
   type: string;
@@ -35,11 +38,6 @@ const ICON = {
   volume: 'M3 7.5h3.5L11 3.5v13l-4.5-4H3zM13.5 6.5a5 5 0 0 1 0 7M15.5 4a8.5 8.5 0 0 1 0 12',
   muted: 'M3 7.5h3.5L11 3.5v13l-4.5-4H3zM13.5 7.5l4 5M17.5 7.5l-4 5',
   full: 'M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5',
-};
-
-const clock = (s: number) => {
-  const t = Math.max(0, Math.floor(s || 0));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };
 
 function iconButton(cls: string, label: string, path: string): HTMLButtonElement {
@@ -289,7 +287,7 @@ export function initPlayer(): void {
     const r = reels[i];
     if (hadFocus) r.play.focus({ preventScroll: true });
     if (byUser) toggle(r.video);
-    count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    count.textContent = counter(i + 1, total);
     live.textContent = `Reel ${i + 1} of ${total}: ${tiles[i].dataset.reelCaption ?? ''}`;
     steps.forEach((b) => {
       const to = i + Number(b.dataset.playerStep);
@@ -300,7 +298,7 @@ export function initPlayer(): void {
   const go = (i: number) => {
     const slide = reels[i]?.slide;
     if (!slide) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = !matchMedia(breakpoints.motionOk).matches;
     feed.scrollTo({ top: slide.offsetTop, behavior: reduce ? 'instant' : 'smooth' });
   };
 
@@ -358,7 +356,7 @@ export function initPlayer(): void {
   const leave = () => {
     if (closing || !dialog.open) return;
     const v = reels[current]?.video;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = !matchMedia(breakpoints.motionOk).matches;
     if (reduce && (!v || v.paused)) {
       dialog.close();
       return;

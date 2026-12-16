@@ -4,8 +4,7 @@
  * page, or on that page to the video file itself). With JS,
  * src/scripts/player.ts opens it in the ReelPlayer dialog instead. The poster is a resized WebP with fixed
  * dimensions (no layout shift), lazy-loaded; the video itself is fetched only when someone presses play.
- * The caption sits on the poster over a dark bottom fade. A frosted tile (the default) also blurs the frame; hover or keyboard focus clears the frost and shows
- * the reel's own frame. The caption stays real text inside the link, so it is the link's name either way.
+ * The caption sits on the poster over a dark bottom fade. The caption stays real text inside the link, so it is the link's name either way.
  */
 import { Image } from 'astro:assets';
 import { reelLength, reelSourceList, type CaseStudy, type Reel } from '../content/work';
@@ -16,15 +15,13 @@ interface Props {
   href: string;
   /** The poster's rendered width, for picking the image size. */
   sizes?: string;
-  /** Frost the poster frame until hover or focus. Off on the case study pages. */
-  frost?: boolean;
   /** The player's feed for this tile: every reel with the same group (one per case on the landing page). */
   group?: string;
 }
-const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true, group } = Astro.props;
+const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', group } = Astro.props;
 ---
 <a
-  class:list={['reel', frost && 'reel--frost']}
+  class="reel"
   href={href}
   data-reel-sources={JSON.stringify(reelSourceList(cs, reel))}
   data-reel-caption={reel.caption}
@@ -88,14 +85,6 @@ const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true, 
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition:
-      filter var(--motion-slow) var(--motion-ease),
-      transform var(--motion-slow) var(--motion-ease);
-  }
-
-  .reel--frost .reel__img {
-    filter: blur(0.75cqi) brightness(0.7); /* about 2px on a desktop tile, lighter on small phone tiles */
-    transform: scale(1.04); /* hides the blur's soft edge */
   }
 
   /* Dark fade at the bottom keeps the caption crisp. */
@@ -145,13 +134,6 @@ const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true, 
     font-size: var(--type-reel-cap-size);
     line-height: var(--type-reel-cap-leading);
     color: var(--color-text-heading);
-  }
-
-  /* Hover or keyboard focus: frost off, the reel's own frame in full colour. */
-  .reel--frost:hover .reel__img,
-  .reel--frost:focus-visible .reel__img {
-    filter: none;
-    transform: none;
   }
 
   .reel:hover .reel__poster::after,

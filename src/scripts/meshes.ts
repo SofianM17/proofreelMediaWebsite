@@ -1,4 +1,4 @@
-import { breakpoints } from '../styles/tokens/breakpoints';
+import { breakpoints, saveData } from '../styles/tokens/breakpoints';
 import { meshAllowed, mountMesh, softwareGl, type MeshOptions } from './gl/mesh';
 
 /** Mesh settings per section: near-black base, a record-red and a cornflower light, as on the brand board. */
@@ -27,8 +27,7 @@ export function initMeshes(): void {
  */
 export function initPlayMark(): void {
   const host = document.querySelector<HTMLElement>('.hero .mark');
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (!host || conn?.saveData || !matchMedia(breakpoints.motionOk).matches) return;
+  if (!host || saveData() || !matchMedia(breakpoints.motionOk).matches) return;
   // On desktop it loads by itself once the page has finished loading and the main thread is free (so it never slows
   // the first paint), or sooner if the visitor starts interacting. On phones it waits for that first interaction.
   const events = ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'] as const;

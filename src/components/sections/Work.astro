@@ -2,6 +2,7 @@
 import ReelTile from '../ReelTile.astro';
 import ReelPlayer from '../ReelPlayer.astro';
 import { baseline, baselineProof, lucid, type CaseStudy } from '../../content/work';
+import { counter } from '../../lib/format';
 /*
  * Selected proof: one row per case, the text beside three reels, the second row mirrored (prototype "Option C").
  * Guardrails: both cases were shot and edited with Digital Hive Solutions, nothing more (the case study pages
@@ -31,7 +32,7 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
             <h3 id={`case-${cs.slug}`} class="row__brand">{cs.brand}</h3>
             {cs.summary && <p class="t-body row__blurb">{cs.summary}</p>}
             {cs.effort && (
-              <dl class="row__facts" data-stats>
+              <dl class="row__facts" data-stats data-enhance>
                 <div>
                   <dt class="t-label">Shoot day</dt>
                   <dd>
@@ -63,7 +64,7 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
             )}
             <a class="row__more t-action" href={cs.path}>Read the {short} story →</a>
           </div>
-          <div class="cover" data-cover role="group" aria-roledescription="carousel" aria-label={`${cs.brand} reels`}>
+          <div class="cover" data-cover data-enhance role="group" aria-roledescription="carousel" aria-label={`${cs.brand} reels`}>
             <ul class="cover__stage" role="list" data-cover-stage>
               {cs.reels.map((reel, k) => (
                 <li
@@ -78,16 +79,15 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
                     group={cs.slug}
                     href={`${cs.path}#reel-${reel.slug}`}
                     sizes="(max-width: 760px) 210px, 270px"
-                    frost={false}
                   />
                 </li>
               ))}
             </ul>
-            <div class="cover__ctrl" data-cover-ctrl>
+            <div class="cover__ctrl">
               <button class="cover__btn" type="button" data-cover-step="-1" aria-label="Previous reel">
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3L5 8l5 5"></path></svg>
               </button>
-              <span class="cover__count t-label" aria-hidden="true" data-cover-count>01 / {String(cs.reels.length).padStart(2, '0')}</span>
+              <span class="cover__count t-label" aria-hidden="true" data-cover-count>{counter(1, cs.reels.length)}</span>
               <button class="cover__btn" type="button" data-cover-step="1" aria-label="Next reel">
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5"></path></svg>
               </button>
@@ -224,7 +224,7 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
     border-radius: var(--radius-1);
   }
 
-  /* Without JS: a plain row that scrolls sideways. With JS (the scripting query below) the reels stack into the carousel. */
+  /* Without JS: a plain row that scrolls sideways. With JS (html.js) the reels stack into the carousel. */
   .cover {
     --cover-w: 270px;
 
@@ -254,69 +254,67 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
   /* With JS, the carousel's 3D layout applies from the first paint (positions are set in the markup), so nothing
      shifts when cover.ts starts. If cover.ts never runs, Base.astro drops html.js once the page has loaded and the
      plain sideways row comes back. */
-  @media (--scripting) {
-    :global(html.js) .cover .cover__stage {
-      position: relative;
-      display: block;
-      height: calc(var(--cover-w) * 16 / 9);
-      overflow: visible;
-      perspective: 1200px;
-      touch-action: pan-y;
-    }
+  :global(html.js) .cover .cover__stage {
+    position: relative;
+    display: block;
+    height: calc(var(--cover-w) * 16 / 9);
+    overflow: visible;
+    perspective: 1200px;
+    touch-action: pan-y;
+  }
 
-    :global(html.js) .cover .cover__item {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: var(--cover-w);
-      margin-left: calc(var(--cover-w) / -2);
-      opacity: 0;
-      visibility: hidden;
-      transform: translateX(0) scale(0.6);
+  :global(html.js) .cover .cover__item {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--cover-w);
+    margin-left: calc(var(--cover-w) / -2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(0) scale(0.6);
 
-      /* Cards swap layers halfway through a turn, when they are side by side, so the incoming card doesn't jump
-         in front of the outgoing one the moment the turn starts. */
-      transition:
-        transform var(--motion-crossfade) var(--motion-ease-in-out),
-        opacity var(--motion-crossfade) var(--motion-ease-in-out),
-        filter var(--motion-crossfade) var(--motion-ease-in-out),
-        visibility var(--motion-crossfade) var(--motion-ease-in-out),
-        z-index 0s linear calc(var(--motion-crossfade) / 2);
-    }
+    /* Cards swap layers halfway through a turn, when they are side by side, so the incoming card doesn't jump
+       in front of the outgoing one the moment the turn starts. */
+    transition:
+      transform var(--motion-crossfade) var(--motion-ease-in-out),
+      opacity var(--motion-crossfade) var(--motion-ease-in-out),
+      filter var(--motion-crossfade) var(--motion-ease-in-out),
+      visibility var(--motion-crossfade) var(--motion-ease-in-out),
+      z-index 0s linear calc(var(--motion-crossfade) / 2);
+  }
 
-    :global(html.js) .cover .cover__item[data-pos='0'] {
-      z-index: var(--z-raised-front);
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-    }
+  :global(html.js) .cover .cover__item[data-pos='0'] {
+    z-index: var(--z-raised-front);
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
 
-    :global(html.js) .cover .cover__item[data-pos='-1'],
-    :global(html.js) .cover .cover__item[data-pos='1'] {
-      z-index: var(--z-raised);
-      opacity: 0.45;
-      visibility: visible;
-      filter: blur(4px);
-      cursor: pointer;
-    }
+  :global(html.js) .cover .cover__item[data-pos='-1'],
+  :global(html.js) .cover .cover__item[data-pos='1'] {
+    z-index: var(--z-raised);
+    opacity: 0.45;
+    visibility: visible;
+    filter: blur(4px);
+    cursor: pointer;
+  }
 
-    :global(html.js) .cover .cover__item[data-pos='-1'] {
-      transform: translateX(-62%) scale(0.82) rotateY(14deg);
-    }
+  :global(html.js) .cover .cover__item[data-pos='-1'] {
+    transform: translateX(-62%) scale(0.82) rotateY(14deg);
+  }
 
-    :global(html.js) .cover .cover__item[data-pos='1'] {
-      transform: translateX(62%) scale(0.82) rotateY(-14deg);
-    }
+  :global(html.js) .cover .cover__item[data-pos='1'] {
+    transform: translateX(62%) scale(0.82) rotateY(-14deg);
+  }
 
-    /* While a finger drags the carousel, the cards follow it directly (cover.ts sets their positions). */
-    :global(html.js) .cover.is-dragging .cover__item {
-      transition: none;
-    }
+  /* While a finger drags the carousel, the cards follow it directly (cover.ts sets their positions). */
+  :global(html.js) .cover.is-dragging .cover__item {
+    transition: none;
+  }
 
-    /* Side reels are only a preview: no lift, no caption hover, and their caption fades with them. */
-    :global(html.js) .cover .cover__item:not([data-pos='0']) :global(.reel) {
-      pointer-events: none;
-    }
+  /* Side reels are only a preview: no lift, no caption hover, and their caption fades with them. */
+  :global(html.js) .cover .cover__item:not([data-pos='0']) :global(.reel) {
+    pointer-events: none;
   }
 
   .cover__ctrl {
@@ -325,13 +323,7 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
     gap: var(--space-4);
   }
 
-  @media not (--scripting) {
-    .cover__ctrl {
-      display: none;
-    }
-  }
-
-  /* If cover.ts never ran, the page is back on the plain row (html.js dropped), which needs no arrows. */
+  /* Without JS, or if cover.ts never ran (Base.astro drops html.js), the plain row needs no arrows. */
   :global(html:not(.js)) .cover__ctrl {
     display: none;
   }
@@ -397,12 +389,10 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
     }
 
     /* The side reels reach past the screen edge; clip them so the page never scrolls sideways. */
-    @media (--scripting) {
-      :global(html.js) .cover .cover__stage {
-        overflow-x: clip;
-        margin-inline: calc(-1 * var(--space-5));
-        width: calc(100% + 2 * var(--space-5));
-      }
+    :global(html.js) .cover .cover__stage {
+      overflow-x: clip;
+      margin-inline: calc(-1 * var(--space-5));
+      width: calc(100% + 2 * var(--space-5));
     }
   }
 </style>

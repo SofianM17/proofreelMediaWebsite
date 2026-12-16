@@ -20,8 +20,6 @@ const starter = plan('starter');
 const monthly = plan('monthly');
 const mini = plan('mini');
 
-export const faqTopics: FaqTopic[] = ['Pricing', 'Process', 'Delivery'];
-
 export const faq: FaqItem[] = [
   {
     topic: 'Pricing',
