@@ -115,13 +115,17 @@ const { cs, reel, href, sizes = '(max-width: 767px) 62vw, 270px', frost = true, 
     transition: opacity var(--motion-base) var(--motion-ease);
   }
 
+  /* A small dark backing, the same shape as the length badge, keeps the red "Rec" readable on bright frames. */
   .reel__rec {
-    top: 26px;
-    left: 18px;
+    top: 22px;
+    left: 14px;
     display: flex;
     align-items: center;
     gap: 6px;
+    padding: var(--space-1) var(--space-2);
     color: var(--color-accent-rec);
+    background-color: var(--color-surface-fade);
+    border-radius: var(--radius-1);
   }
 
   .reel__rec::before {

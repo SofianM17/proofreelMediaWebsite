@@ -8,3 +8,6 @@ playwright-report/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Local Claude Code settings (per-developer, not shared)
+.claude/settings.local.json

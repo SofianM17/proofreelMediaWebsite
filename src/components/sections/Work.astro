@@ -1,7 +1,7 @@
 ---
 import ReelTile from '../ReelTile.astro';
 import ReelPlayer from '../ReelPlayer.astro';
-import { baseline, baselineProof, lucid, reelLength, reelSourceList, type CaseStudy } from '../../content/work';
+import { baseline, baselineProof, lucid, type CaseStudy } from '../../content/work';
 /*
  * Selected proof: one row per case, the text beside three reels, the second row mirrored (prototype "Option C").
  * Guardrails: both cases were shot and edited with Digital Hive Solutions, nothing more (the case study pages
@@ -252,9 +252,10 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
   }
 
   /* With JS, the carousel's 3D layout applies from the first paint (positions are set in the markup), so nothing
-     shifts when cover.ts starts. */
+     shifts when cover.ts starts. If cover.ts never runs, Base.astro drops html.js once the page has loaded and the
+     plain sideways row comes back. */
   @media (--scripting) {
-    .cover .cover__stage {
+    :global(html.js) .cover .cover__stage {
       position: relative;
       display: block;
       height: calc(var(--cover-w) * 16 / 9);
@@ -263,7 +264,7 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
       touch-action: pan-y;
     }
 
-    .cover .cover__item {
+    :global(html.js) .cover .cover__item {
       position: absolute;
       top: 0;
       left: 50%;
@@ -283,15 +284,15 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
         z-index 0s linear calc(var(--motion-crossfade) / 2);
     }
 
-    .cover .cover__item[data-pos='0'] {
+    :global(html.js) .cover .cover__item[data-pos='0'] {
       z-index: var(--z-raised-front);
       opacity: 1;
       visibility: visible;
       transform: none;
     }
 
-    .cover .cover__item[data-pos='-1'],
-    .cover .cover__item[data-pos='1'] {
+    :global(html.js) .cover .cover__item[data-pos='-1'],
+    :global(html.js) .cover .cover__item[data-pos='1'] {
       z-index: var(--z-raised);
       opacity: 0.45;
       visibility: visible;
@@ -299,21 +300,21 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
       cursor: pointer;
     }
 
-    .cover .cover__item[data-pos='-1'] {
+    :global(html.js) .cover .cover__item[data-pos='-1'] {
       transform: translateX(-62%) scale(0.82) rotateY(14deg);
     }
 
-    .cover .cover__item[data-pos='1'] {
+    :global(html.js) .cover .cover__item[data-pos='1'] {
       transform: translateX(62%) scale(0.82) rotateY(-14deg);
     }
 
     /* While a finger drags the carousel, the cards follow it directly (cover.ts sets their positions). */
-    .cover.is-dragging .cover__item {
+    :global(html.js) .cover.is-dragging .cover__item {
       transition: none;
     }
 
     /* Side reels are only a preview: no lift, no caption hover, and their caption fades with them. */
-    .cover .cover__item:not([data-pos='0']) :global(.reel) {
+    :global(html.js) .cover .cover__item:not([data-pos='0']) :global(.reel) {
       pointer-events: none;
     }
   }
@@ -328,6 +329,16 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
     .cover__ctrl {
       display: none;
     }
+  }
+
+  /* If cover.ts never ran, the page is back on the plain row (html.js dropped), which needs no arrows. */
+  :global(html:not(.js)) .cover__ctrl {
+    display: none;
+  }
+
+  /* The arrows hold their space but only show once cover.ts has set the carousel up, so they never do nothing. */
+  .cover:not(.is-ready) .cover__ctrl {
+    visibility: hidden;
   }
 
   .cover__count {
@@ -354,10 +365,12 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
       border-color var(--motion-base) var(--motion-ease);
   }
 
-  .cover__btn:hover {
+  /* White hover with a dark arrow, like the site's other buttons (and the player's up and down buttons). */
+  .cover__btn:hover,
+  .cover__btn:focus-visible {
     border-color: var(--color-button-primary-hover-bg);
     background-color: var(--color-button-primary-hover-bg);
-    color: var(--color-button-primary-hover-text);
+    color: var(--color-button-primary-text);
   }
 
   .cover__btn svg {
@@ -385,7 +398,7 @@ const cases: { cs: CaseStudy; short: string; proof: typeof baselineProof | null 
 
     /* The side reels reach past the screen edge; clip them so the page never scrolls sideways. */
     @media (--scripting) {
-      .cover .cover__stage {
+      :global(html.js) .cover .cover__stage {
         overflow-x: clip;
         margin-inline: calc(-1 * var(--space-5));
         width: calc(100% + 2 * var(--space-5));

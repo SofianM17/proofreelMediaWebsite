@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
     }
     <div class="site-footer__row">
       <div class="site-footer__about">
-        <p class:list={[variant === 'full' ? 't-body' : 't-small']}>
+        <p class="t-small site-footer__name">
           {site.name} · Social media reels in {site.city}, Alberta
         </p>
         {variant === 'full' && <p class="t-small">Serving {site.areaServed.slice(0, -1).join(', ')} and {site.areaServed.at(-1)}</p>}
@@ -244,6 +244,11 @@ const year = new Date().getFullYear();
     gap: var(--space-3);
   }
 
+  /* Small like the line under it, but in the brighter body colour so the studio name still leads. */
+  .site-footer--full .site-footer__name {
+    color: var(--color-text-body);
+  }
+
   .site-footer__copy-inline {
     margin-left: 6px;
   }
@@ -287,6 +292,11 @@ const year = new Date().getFullYear();
 
     .site-footer--slim {
       padding-block: var(--space-12);
+    }
+
+    /* Room between the icon buttons and the © line, which nearly touched. */
+    .site-footer--full .site-footer__contact {
+      gap: var(--space-4);
     }
   }
 </style>

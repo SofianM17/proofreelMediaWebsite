@@ -14,7 +14,9 @@ const shared = {
   'cumulative-layout-shift': ['error', { maxNumericValue: 0.02 }],
   // Size budgets (bytes, transferred).
   'resource-summary:font:size': ['error', { maxNumericValue: 120 * 1024 }],
-  'resource-summary:script:size': ['error', { maxNumericValue: 25 * 1024 }],
+  // Phones never load three.js before an interaction, so they keep the 25 KB budget. Desktop loads the hero's 3D
+  // Play-P (three.js, about 137 KB) by itself after the page has loaded, so its budget makes room for that one chunk.
+  'resource-summary:script:size': ['error', { maxNumericValue: (desktop ? 165 : 25) * 1024 }],
   'resource-summary:third-party:count': ['error', { maxNumericValue: 0 }],
 };
 

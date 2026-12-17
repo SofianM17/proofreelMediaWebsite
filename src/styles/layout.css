@@ -60,6 +60,16 @@
   }
 }
 
+/* Count-up stats (src/scripts/count-up.ts): the server renders the final numbers for no-JS and reduced motion. With
+   JS and motion they stay hidden (space kept, no shift) until the script swaps in the starting value and marks the
+   row .is-ready, so they never show their final value, drop to 0 and count up again. If the script never runs,
+   Base.astro drops html.js once the page has loaded and the final numbers show. */
+@media (--motion-ok) {
+  :root.js [data-stats]:not(.is-ready) [data-count] {
+    visibility: hidden;
+  }
+}
+
 /* Section rhythm shared by every page: 120px on desktop, 72px on phones, 20px phone gutters. */
 .section {
   position: relative;

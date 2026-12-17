@@ -11,7 +11,10 @@ import { breakpoints } from '../styles/tokens/breakpoints';
  */
 export function initServices(): void {
   const sec = document.querySelector<HTMLElement>('[data-svc]');
-  if (!sec || !matchMedia(breakpoints.motionOk).matches) return;
+  if (!sec) return;
+  // The script ran: Base.astro keeps html.js (and so D1) only for sections marked ready by the time the page loads.
+  sec.classList.add('is-ready');
+  if (!matchMedia(breakpoints.motionOk).matches) return;
 
   const stack = sec.querySelector<HTMLElement>('[data-svc-stack]')!;
   const split = sec.querySelector<HTMLElement>('[data-svc-split]')!;
@@ -46,7 +49,9 @@ export function initServices(): void {
   const pinx = () => sec.style.setProperty('--pinx', `${Math.max(0, pin.offsetHeight - cards[0].offsetHeight)}px`);
 
   // Shared geometry, from layout positions (not transformed ones): where each card's natural top is and where it pins.
-  const geo = () => {
+  // Measured only when the layout can have changed (resize, fonts, content above growing), never per scroll frame:
+  // reading styles and boxes right after the frame's style writes would force a layout on every frame.
+  const measure = () => {
     const c = cards[0];
     const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
     return {
@@ -57,11 +62,13 @@ export function initServices(): void {
       vh: window.innerHeight,
     };
   };
+  let g = measure();
 
   let ticking = false;
+  // Whether the section is within a screen of the viewport. Off screen the scroll handler does nothing at all.
+  let near = false;
   const frame = () => {
     ticking = false;
-    const g = geo();
     const y = window.scrollY;
     const endLast = g.s0 + last * g.step - g.top + Math.max(1, stack.offsetHeight - last * g.step - g.h);
 
@@ -120,7 +127,6 @@ export function initServices(): void {
   for (const btn of buttons) {
     btn.addEventListener('click', () => {
       const i = Number(btn.dataset.svcGo);
-      const g = geo();
       const ease = matchMedia(breakpoints.phone).matches ? 0 : Math.min(140, g.vh * 0.14);
       window.scrollTo({ top: g.s0 + i * g.step - g.top + (i === 0 ? ease : 2), behavior: 'smooth' });
       setStep(i);
@@ -129,10 +135,35 @@ export function initServices(): void {
 
   const relayout = () => {
     pinx();
+    g = measure();
     request();
   };
   relayout();
-  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (near) request();
+    },
+    { passive: true },
+  );
+  // One more frame on the way out too, so fills and card depth settle on their end state before the section rests.
+  new IntersectionObserver(
+    (entries) => {
+      near = entries.some((e) => e.isIntersecting);
+      request();
+    },
+    { rootMargin: '100% 0px' },
+  ).observe(sec);
   window.addEventListener('resize', relayout);
   document.fonts?.ready.then(relayout);
+  // Content above growing or shrinking (images, an opened FAQ above a page's Services) moves where the stack starts.
+  let queued = false;
+  new ResizeObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      relayout();
+    });
+  }).observe(document.body);
 }

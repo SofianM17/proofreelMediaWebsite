@@ -1,8 +1,8 @@
 /**
  * Mesh drift: a slow WebGL1 gradient of soft colour blobs with film grain, behind the hero and the closing CTA.
  * Ported from the brand board's shader (project files, website/shader/), trimmed to the settings the site uses.
- * No library. The CSS orbs underneath stay as the fallback: the canvas only fades in once it has drawn, and fades
- * back out if the GPU drops the context. Skipped on phones, with Save-Data, and without WebGL; with reduced motion
+ * No library. The CSS orbs underneath stay as the fallback: the canvas only fades in once it has drawn, and if the
+ * GPU drops the context (a driver reset, a GPU switch) it fades out for good and the orbs carry on. Skipped on phones, with Save-Data, and without WebGL; with reduced motion
  * it draws one still frame.
  */
 import { breakpoints } from '../../styles/tokens/breakpoints';
@@ -119,15 +119,10 @@ export function mountMesh(canvas: HTMLCanvasElement, o: MeshOptions): void {
     if (!raf && visible && !lost) draw();
   }).observe(canvas);
   document.addEventListener('visibilitychange', run);
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
+  // No preventDefault: the context is never restored, so the old program can't leave a black box behind.
+  canvas.addEventListener('webglcontextlost', () => {
     lost = true;
     canvas.classList.remove('is-on');
-    run();
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    lost = false;
-    setup();
     run();
   });
 }

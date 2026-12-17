@@ -28,6 +28,11 @@
   --color-glow-warm-faint: color-mix(in srgb, var(--color-blush) 2.5%, transparent);
   --color-shadow-rec: color-mix(in srgb, var(--color-record-red) 35%, transparent);
 
+  /* Black drop shadows, by strength: soft (stacked cards), base (menus, contact shadows), deep (the hero mark). */
+  --color-shadow-soft: color-mix(in srgb, var(--color-black) 35%, transparent);
+  --color-shadow: color-mix(in srgb, var(--color-black) 50%, transparent);
+  --color-shadow-deep: color-mix(in srgb, var(--color-black) 60%, transparent);
+
   /* Highlighted plan (Monthly) */
   --color-plan-best-from: color-mix(in srgb, var(--color-cornflower) 12%, transparent);
   --color-plan-best-to: color-mix(in srgb, var(--color-cornflower) 3%, transparent);
@@ -100,7 +105,7 @@
 
   /* Reel poster captions scale with the tile (container units), from small phone tiles to desktop. */
   --type-reel-cap-size: clamp(14px, 8cqi, 22px);
-  --type-reel-cap-leading: 1.18;
+  --type-reel-cap-leading: 1.3;
   --type-label-size: 12px;
   --type-label-leading: 1.4;
   --type-action-size: 12px;

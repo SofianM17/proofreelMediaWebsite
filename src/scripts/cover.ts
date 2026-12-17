@@ -49,7 +49,9 @@ function setUp(cover: HTMLElement): void {
     const r = ((items[0]?.offsetWidth || 270) * SIDE) / Math.sin(ANGLE);
     items.forEach((item, i) => {
       let pos = (((i - at) % n) + n) % n;
-      if (pos > n / 2) pos -= n;
+      // With an even count one card sits exactly opposite the front. It waits on the side the drag is coming from,
+      // so a drag to the right brings it in on the left (and a drag to the left on the right).
+      if (pos > n / 2 || (pos === n / 2 && p > 0)) pos -= n;
       const q = pos + p;
       const lo = Math.floor(q);
       const f = q - lo;
@@ -87,6 +89,7 @@ function setUp(cover: HTMLElement): void {
   };
 
   show(0);
+  cover.classList.add('is-ready'); // shows the arrows, and keeps the 3D layout (Base.astro)
   // Card widths change with the layout (phone and desktop sizes), and the ring is laid out in pixels.
   new ResizeObserver(() => {
     if (!cover.classList.contains('is-dragging')) place(0);

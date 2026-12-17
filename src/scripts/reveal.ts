@@ -45,6 +45,12 @@ export function initReveal(): void {
     const id = a && a.pathname === location.pathname ? a.hash.slice(1) : '';
     if (id) showIn(document.getElementById(id));
   });
-  window.addEventListener('hashchange', () => showIn(document.getElementById(location.hash.slice(1))));
+  const showHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id) showIn(document.getElementById(id));
+  };
+  window.addEventListener('hashchange', showHash);
+  // Arriving with a fragment (/#faq from another page or a shared link) lands on a finished heading too.
+  showHash();
   document.addEventListener('focusin', (e) => showIn(e.target as Element));
 }

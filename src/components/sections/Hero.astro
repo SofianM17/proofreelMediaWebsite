@@ -161,6 +161,28 @@ const first = phrases[0]!;
     justify-content: center;
   }
 
+  @media (--tablet-up) {
+    /* The copy never narrows past its widest headline line, so when the mark's column no longer fits beside it the
+       row wraps instead of the headline sliding under the mark. */
+    .hero__copy {
+      min-width: min-content;
+    }
+
+    /* The mark's box is its whole 3D canvas. Stacked (under 1100px) it gets the full 420px; beside the copy it
+       grows from 280px at 1100px to 420px at 1250px, so it always fits the space left of the gutter. */
+    .hero__mark {
+      --mark-w: 420px;
+
+      flex: 1 1 var(--mark-w);
+    }
+  }
+
+  @media (--desktop-up) {
+    .hero__mark {
+      --mark-w: clamp(280px, 100vw - 830px, 420px);
+    }
+  }
+
   @media (--phone) {
     .hero {
       /* Copy sits a set distance under the header on every phone, rather than drifting down on tall ones. */

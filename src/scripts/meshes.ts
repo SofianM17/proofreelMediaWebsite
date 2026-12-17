@@ -21,21 +21,41 @@ export function initMeshes(): void {
 }
 
 /**
- * Swaps the hero's flat Play-P for the 3D one. Three.js (about 130 KB) is fetched only after the visitor first
- * moves, scrolls, taps or types, so it never weighs on the first load, and never with reduced motion or Save-Data
- * (the still mark stays for both).
+ * Swaps the hero's flat Play-P for the 3D one. Three.js (about 130 KB) is fetched after the page has loaded on
+ * desktop, and only after the first scroll, tap or key on phones, and never with reduced motion or Save-Data (the
+ * still mark stays for both).
  */
 export function initPlayMark(): void {
   const host = document.querySelector<HTMLElement>('.hero .mark');
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (!host || conn?.saveData || !matchMedia(breakpoints.motionOk).matches) return;
-  const probe = document.createElement('canvas').getContext('webgl2');
-  if (!probe || softwareGl(probe)) return;
-  probe.getExtension('WEBGL_lose_context')?.loseContext();
+  // On desktop it loads by itself once the page has finished loading and the main thread is free (so it never slows
+  // the first paint), or sooner if the visitor starts interacting. On phones it waits for that first interaction.
   const events = ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'] as const;
+  let started = false;
   const go = () => {
+    if (started) return;
+    started = true;
     events.forEach((ev) => removeEventListener(ev, go));
-    void import('./gl/playmark').then((m) => m.mountPlayMark(host));
+    // The WebGL check opens a GPU context, which can block for 100 ms to a second while the GPU process starts. It
+    // runs here, after the triggering event has painted, never while the page is parsing or the visitor is waiting.
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        const probe = document.createElement('canvas').getContext('webgl2');
+        if (!probe || softwareGl(probe)) return;
+        probe.getExtension('WEBGL_lose_context')?.loseContext();
+        void import('./gl/playmark').then((m) => m.mountPlayMark(host));
+      }, 0),
+    );
   };
   events.forEach((ev) => addEventListener(ev, go, { once: true, passive: true }));
+  // Phones (the same test that skips the hero shader) wait for that first interaction, so the 137 KB never loads
+  // on a visit that doesn't scroll or tap.
+  if (matchMedia(breakpoints.phone).matches) return;
+  const idle = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
+  };
+  if (document.readyState === 'complete') idle();
+  else addEventListener('load', idle, { once: true });
 }

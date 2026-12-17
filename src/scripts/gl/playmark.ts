@@ -2,6 +2,8 @@
  * The hero's Play-P in soft 3D: the mark extruded in glossy cream with a bouncing record dot, tilting toward the
  * pointer. It is drawn over the flat still (PlayMark.astro), which hides only once the first 3D frame is on screen
  * and comes back if the GPU drops the context. Three.js is only fetched by this module's dynamic import.
+ * Startup is split into short tasks (renderer, then geometry, then shaders compiled in the background where the GPU
+ * allows it) so it never freezes the page for long.
  */
 import {
   ACESFilmicToneMapping,
@@ -20,6 +22,7 @@ import {
   SphereGeometry,
   WebGLRenderer,
 } from 'three';
+import { breakpoints } from '../../styles/tokens/breakpoints';
 
 const CREAM = 0xf0e2b8;
 const RED = 0x9a1205;
@@ -30,7 +33,10 @@ const glossy = (color: number, extra: Partial<MeshPhysicalMaterial> = {}) =>
     extra,
   );
 
-export function mountPlayMark(host: HTMLElement): void {
+/** Hands the main thread back between startup steps, so input and paint can get in. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+export async function mountPlayMark(host: HTMLElement): Promise<void> {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -44,6 +50,7 @@ export function mountPlayMark(host: HTMLElement): void {
   canvas.className = 'mark__gl';
   canvas.setAttribute('aria-hidden', 'true');
   host.append(canvas);
+  await breathe();
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.1, 100);
@@ -84,6 +91,7 @@ export function mountPlayMark(host: HTMLElement): void {
   });
   geo.center();
   geo.scale(0.04, 0.04, 0.04);
+  await breathe();
 
   const g = new Group();
   scene.add(g);
@@ -94,12 +102,28 @@ export function mountPlayMark(host: HTMLElement): void {
   );
   dot.position.set(1.75, -1.35, 0.2);
   g.add(dot);
+  // The dot sits off the P's right side, so from tablet width up the pair is nudged left to centre the whole mark in
+  // its canvas. Phones keep their own framing (the canvas there overhangs a scaled box).
+  const nudge = matchMedia(breakpoints.tabletUp);
+  const place = () => {
+    g.position.x = nudge.matches ? -0.25 : 0;
+  };
+  place();
+  nudge.addEventListener('change', place);
+
+  // The room the mark needs around its centre, in scene units: the P with its bob, and the dot at the widest point of
+  // its swing and the pointer tilt, plus a margin. The camera widens its view to fit whichever runs out first, so the
+  // mark is never cut off whatever shape the canvas takes.
+  const needHalfH = 2.2;
+  const needHalfW = 2.15;
 
   const size = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    const half = Math.max(needHalfH, needHalfW / camera.aspect);
+    camera.fov = (2 * Math.atan(half / camera.position.z) * 180) / Math.PI;
     camera.updateProjectionMatrix();
   };
   size();
@@ -125,6 +149,7 @@ export function mountPlayMark(host: HTMLElement): void {
   let visible = true;
   let lost = false;
   let shown = false;
+  let ready = false;
   const start = performance.now();
   const frame = (now: number) => {
     const t = (now - start) / 1000;
@@ -142,22 +167,29 @@ export function mountPlayMark(host: HTMLElement): void {
     raf = visible && !lost && !document.hidden ? requestAnimationFrame(frame) : 0;
   };
   const run = () => {
-    if (!raf && visible && !lost && !document.hidden) raf = requestAnimationFrame(frame);
+    if (ready && !raf && visible && !lost && !document.hidden) raf = requestAnimationFrame(frame);
   };
   new IntersectionObserver((e) => {
     visible = e[0]!.isIntersecting;
     run();
   }).observe(host);
   document.addEventListener('visibilitychange', run);
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
+  // If the GPU drops the context (a driver reset, a GPU switch), the flat still comes back for good. No
+  // preventDefault, so the context is never restored.
+  canvas.addEventListener('webglcontextlost', () => {
     lost = true;
     shown = false;
     host.classList.remove('is-3d');
+    cancelAnimationFrame(raf);
+    raf = 0;
   });
-  canvas.addEventListener('webglcontextrestored', () => {
-    lost = false;
-    run();
-  });
+  // Compile the shaders before the first frame: in parallel off the main thread where the GPU supports it, so the
+  // first frame doesn't stall on them. A failure here just means they compile on that first frame instead.
+  try {
+    await renderer.compileAsync(scene, camera);
+  } catch {
+    // Fall through: the first render compiles them.
+  }
+  ready = true;
   run();
 }

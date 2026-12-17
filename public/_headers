@@ -21,9 +21,7 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 # Keep every *.workers.dev copy out of search: the production address (worker.account.workers.dev) and
-# version and preview URLs (version.worker.account.workers.dev). Only proofreelmedia.ca gets indexed.
+# version and preview URLs (prefix-worker.account.workers.dev, still one label before the account). Only
+# proofreelmedia.ca gets indexed.
 https://:worker.:account.workers.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:worker.:account.workers.dev/*
   X-Robots-Tag: noindex

@@ -151,7 +151,6 @@ test('workers.dev and pages.dev copies are noindex', async () => {
   const headers = readFileSync('dist/_headers', 'utf8').replace(/\r\n/g, '\n');
   for (const host of [
     'https://:worker.:account.workers.dev/*',
-    'https://:version.:worker.:account.workers.dev/*',
     'https://:project.pages.dev/*',
   ]) {
     expect(headers).toContain(`${host}\n  X-Robots-Tag: noindex`);

@@ -387,7 +387,7 @@ const total = pad(services.length);
     background-color: var(--bg);
     border: var(--border-hairline) solid var(--bd);
     border-radius: var(--radius-4);
-    box-shadow: 0 -18px 40px rgb(0 0 0 / 35%);
+    box-shadow: 0 -18px 40px var(--color-shadow-soft);
     transform-origin: 50% 0;
   }
 
@@ -561,6 +561,13 @@ const total = pad(services.length);
       border: 0;
       cursor: pointer;
       transition: color var(--motion-fast) var(--motion-ease);
+    }
+
+    /* A short label like "Edit" is narrower than a fingertip: widen the hit area to 44px without moving the text. */
+    .svc-tabs__btn::after {
+      content: '';
+      position: absolute;
+      inset: 0 min(0px, (100% - var(--tap-target)) / 2);
     }
 
     .svc-tabs__btn.is-on {

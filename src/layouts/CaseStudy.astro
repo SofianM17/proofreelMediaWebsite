@@ -77,11 +77,11 @@ const videos = await Promise.all(
     <div class="cs-role__grid">
       <div class="cs-role__col">
         <h2 id="role-h" class="t-h3 cs-role__h">Our role</h2>
-        <p class="t-lead"><slot name="role" /></p>
+        <p class="t-body cs-role__text"><slot name="role" /></p>
       </div>
       <div class="cs-role__col">
         <h2 class="t-h3 cs-role__h">What we made</h2>
-        <p class="t-lead"><slot name="made" /></p>
+        <p class="t-body cs-role__text"><slot name="made" /></p>
       </div>
     </div>
   </section>
@@ -197,6 +197,13 @@ const videos = await Promise.all(
 
   .cs-role__h {
     color: var(--color-accent-rec);
+  }
+
+  /* Short facts under a label: Body, not Lead, with Lead's colour and wrapping kept. */
+  .cs-role__text {
+    max-width: 36em;
+    color: var(--color-text-body);
+    text-wrap: pretty;
   }
 
   .cs-reels,
