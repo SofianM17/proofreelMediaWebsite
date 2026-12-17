@@ -49,9 +49,15 @@ export const faq: FaqItem[] = [
     answer: "Every reel includes one round of revisions, free. Tell us what to change and we'll recut it.",
   },
   {
+    topic: 'Process',
+    question: 'Are you a social media agency?',
+    answer:
+      "We're a Calgary video production studio focused on social media. We script, shoot and edit short-form reels and deliver them ready to post. We don't run your accounts, so you or your team stay in control of posting.",
+  },
+  {
     topic: 'Delivery',
     question: 'Which areas do you serve?',
-    answer: 'Calgary, Airdrie, Cochrane, Okotoks, Chestermere and the surrounding area.',
+    answer: 'We film on location across Calgary, Airdrie, Cochrane, Okotoks, Chestermere and the surrounding area.',
   },
   {
     topic: 'Delivery',

@@ -15,7 +15,7 @@ export const site = {
   /** Placeholder until the Cal.com booking page with screening questions is ready (Phase 3). */
   bookingUrl: 'https://cal.com/',
   defaultDescription:
-    'ProofReel Media plans, scripts, shoots and edits short social media reels for Calgary businesses that sell on trust, not volume.',
+    'Calgary video production for social media. We script, shoot and edit short-form reels for businesses that sell on trust: dental, law, home improvement and more.',
   defaultOgImage: '/og/default.png',
   /** Public address of the R2 bucket that serves the reel MP4s. Not final until the bucket's domain is connected. */
   mediaUrl: 'https://media.proofreelmedia.ca',
