@@ -19,28 +19,7 @@ export function initFaq(): void {
     list.style.setProperty('--bw', `${tab.offsetWidth}px`);
   };
 
-  // The list fits the active topic. When the topic changes, its height eases from the old size to the new one
-  // (clipped meanwhile, so a taller topic never spills over the section below); reduced motion jumps straight there.
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let resizing: Animation | undefined;
-  const ms = (time: string) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000);
-  const easeHeight = (change: () => void) => {
-    const from = panel.getBoundingClientRect().height;
-    resizing?.cancel();
-    change();
-    const to = panel.getBoundingClientRect().height;
-    if (reduced.matches || Math.abs(to - from) < 1) return;
-    const cs = getComputedStyle(panel);
-    resizing = panel.animate(
-      { height: [`${from}px`, `${to}px`], overflow: ['clip', 'clip'] },
-      {
-        duration: ms(cs.getPropertyValue('--motion-base')) || 280,
-        easing: cs.getPropertyValue('--motion-ease').trim() || 'ease',
-      },
-    );
-  };
-
-  const select = (tab: HTMLButtonElement, focus: boolean, animate = false) => {
+  const select = (tab: HTMLButtonElement, focus: boolean) => {
     for (const t of tabs) {
       const on = t === tab;
       t.setAttribute('aria-selected', String(on));
@@ -48,22 +27,22 @@ export function initFaq(): void {
       t.classList.toggle('is-on', on);
     }
     panel.setAttribute('aria-labelledby', tab.id);
-    const filter = () => {
-      for (const item of items) {
-        const show = item.dataset.topic === tab.dataset.topic;
-        item.hidden = !show;
-        if (!show) item.open = false;
-      }
-    };
-    if (animate) easeHeight(filter);
-    else filter();
+    // Rows of other topics fold away in CSS (data-off), so the list's height glides to fit this topic.
+    // inert takes them out of the tab order and the accessibility tree straight away.
+    for (const item of items) {
+      const show = item.dataset.topic === tab.dataset.topic;
+      const row = item.closest<HTMLElement>('.faq__row') ?? item;
+      row.toggleAttribute('data-off', !show);
+      row.inert = !show;
+      if (!show) item.open = false;
+    }
     moveBar(tab);
     if (focus) tab.focus();
   };
 
   list.addEventListener('click', (e) => {
     const tab = (e.target as Element).closest<HTMLButtonElement>('[role="tab"]');
-    if (tab && tab.getAttribute('aria-selected') !== 'true') select(tab, false, true);
+    if (tab) select(tab, false);
   });
   list.addEventListener('keydown', (e) => {
     const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
@@ -75,12 +54,13 @@ export function initFaq(): void {
     else if (e.key === 'End') next = tabs.length - 1;
     if (next < 0) return;
     e.preventDefault();
-    if (next !== i) select(tabs[next], true, true);
-    else tabs[next].focus();
+    select(tabs[next], true);
   });
 
   const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
   select(current(), false);
+  // Turn the fold transition on only after the first topic has been laid out, so nothing animates on load.
+  requestAnimationFrame(() => requestAnimationFrame(() => panel.toggleAttribute('data-anim', true)));
   // Re-place the underline once the web fonts land and when the FAQ's width changes (tab widths change with both).
   // A height-only resize, like a phone's URL bar showing or hiding, can't change them, so it's skipped.
   const remeasure = () => moveBar(current());

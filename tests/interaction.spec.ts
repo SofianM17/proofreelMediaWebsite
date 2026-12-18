@@ -57,7 +57,7 @@ test('the FAQ list fits the active topic, growing and shrinking as the tabs chan
   const tabs = page.getByRole('tablist', { name: 'Question topics' }).getByRole('tab');
   const panel = page.getByRole('tabpanel');
   const height = () => panel.evaluate((el) => el.getBoundingClientRect().height);
-  const settled = () => panel.evaluate((el) => el.getAnimations().length === 0);
+  const settled = () => panel.evaluate((el) => el.getAnimations({ subtree: true }).length === 0);
 
   const pricing = await height();
   await tabs.nth(1).click();
@@ -67,6 +67,23 @@ test('the FAQ list fits the active topic, growing and shrinking as the tabs chan
   await tabs.first().click();
   await expect.poll(settled).toBe(true);
   expect(Math.abs((await height()) - pricing)).toBeLessThan(1);
+
+  // Tab from the selected tab walks the three Pricing questions, then leaves the FAQ: folded questions are skipped.
+  await tabs.first().focus();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    const where = await page.evaluate(() => {
+      const el = document.activeElement;
+      return {
+        summary: el?.tagName === 'SUMMARY',
+        folded: !!el?.closest('[data-off]'),
+        topic: el?.closest('details')?.dataset.topic,
+      };
+    });
+    expect(where.folded).toBe(false);
+    if (i < 3) expect(where).toMatchObject({ summary: true, topic: 'Pricing' });
+    else expect(where.summary).toBe(false);
+  }
 });
 
 test('motion graphics switch swaps every price and announces it', async ({ page }) => {
