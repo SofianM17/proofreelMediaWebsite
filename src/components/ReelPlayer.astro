@@ -328,6 +328,15 @@
       background-color: var(--color-black);
     }
 
+    /* Held upright, the reel fills the screen edge to edge like Instagram: most phones are taller than 9:16, so
+       "contain" left black bands above and below (and the top shade sat on black). This trims a sliver off each
+       side instead. Turned sideways the whole reel shows. */
+    @media (orientation: portrait) {
+      :global(.player__video) {
+        object-fit: cover;
+      }
+    }
+
     :global(.player__bar) {
       padding-bottom: max(12px, env(safe-area-inset-bottom));
       border-radius: 0;
