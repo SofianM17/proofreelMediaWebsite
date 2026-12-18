@@ -11,7 +11,7 @@ export interface SeoProps {
 }
 
 export function pageTitle(title?: string): string {
-  return title ? `${title} | ${site.name}` : `Social media reels for Calgary businesses | ${site.name}`;
+  return title ? `${title} | ${site.name}` : `Calgary Videographer & Social Media Video Production | ${site.name}`;
 }
 
 export function absoluteUrl(path: string): string {
