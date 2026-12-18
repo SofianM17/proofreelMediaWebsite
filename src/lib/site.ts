@@ -12,8 +12,8 @@ export const site = {
   region: 'AB',
   country: 'CA',
   areaServed: ['Calgary', 'Airdrie', 'Cochrane', 'Okotoks', 'Chestermere'],
-  /** Placeholder until the Cal.com booking page with screening questions is ready (Phase 3). */
-  bookingUrl: 'https://cal.com/',
+  /** Cal.com page for the free 20-minute discovery call. */
+  bookingUrl: 'https://cal.com/proofreel-media/20min',
   defaultDescription:
     'Calgary video production for social media. We script, shoot and edit short-form reels for businesses that sell on trust: dental, law, home improvement and more.',
   defaultOgImage: '/og/default.png',
