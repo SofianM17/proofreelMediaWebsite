@@ -1,5 +1,4 @@
 ---
-import Count from '../Count.astro';
 import ReelTile from '../ReelTile.astro';
 import ReelPlayer from '../ReelPlayer.astro';
 import { baseline, baselineProof, lucid, type CaseStudy } from '../../content/work';
@@ -59,7 +58,7 @@ const factsOf = (cs: CaseStudy, proof: typeof baselineProof | null): Fact[] =>
                       {f.value === '1/2' ? (
                         <span class="row__frac" aria-hidden="true"><sup>1</sup>/<sub>2</sub></span>
                       ) : (
-                        <Count value={String(f.value)} from={f.from} />
+                        <span aria-hidden="true" data-count={f.from}>{f.value}</span>
                       )}
                       <span class="sr-only">{f.spoken}</span>
                     </dd>

@@ -181,8 +181,6 @@
   --motion-roll: var(--duration-roll);
   --motion-roll-step: var(--duration-roll-step);
   --motion-count: var(--duration-count);
-  --motion-count-up: var(--duration-count-up);
-  --motion-ease-out-cubic: var(--ease-out-cubic);
   --motion-tally: var(--duration-tally);
   --motion-hop-in: var(--duration-hop-in);
 }
