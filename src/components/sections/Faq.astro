@@ -32,21 +32,25 @@ const topics = [...new Set(faq.map((item) => item.topic))] as FaqTopic[];
     <div class="faq__list" id="faq-panel" data-faq-panel>
       {
         faq.map((item) => (
-          <details class="faq__item" name="faq" data-topic={item.topic}>
-            <summary class="t-h3 faq__q">{item.question}</summary>
-            <p class="t-body faq__a">
-              {item.answer}
-              {item.link && (
-                <>
-                  {' '}
-                  <a class="faq__link" href={item.link.href}>
-                    {item.link.label}
-                  </a>
-                  .
-                </>
-              )}
-            </p>
-          </details>
+          <div class="faq__row">
+            <div class="faq__clip">
+              <details class="faq__item" name="faq" data-topic={item.topic}>
+                <summary class="t-h3 faq__q">{item.question}</summary>
+                <p class="t-body faq__a">
+                  {item.answer}
+                  {item.link && (
+                    <>
+                      {' '}
+                      <a class="faq__link" href={item.link.href}>
+                        {item.link.label}
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
+              </details>
+            </div>
+          </div>
         ))
       }
     </div>
@@ -155,8 +159,41 @@ const topics = [...new Set(faq.map((item) => item.topic))] as FaqTopic[];
     }
   }
 
-  .faq__item[hidden] {
-    display: none;
+  /*
+   * Each row folds to nothing when its topic isn't selected (data-off, set by the tab script; without JS no row has
+   * it, so every question shows). The grid track eases between 1fr and 0fr, so the list's height glides from one
+   * topic to the next. The row's padding and border live inside the clip, so a folded row is truly 0 high, and
+   * visibility switches off only once it has folded (on again at once). Transitions start after the first tab is
+   * set (data-anim), so the page never animates on load; reduced motion makes the duration ~0 via the token.
+   */
+  .faq__row {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .faq__row[data-off] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  .faq__list[data-anim] > .faq__row {
+    transition:
+      grid-template-rows var(--motion-base) var(--motion-ease),
+      visibility 0s;
+  }
+
+  .faq__list[data-anim] > .faq__row[data-off] {
+    transition:
+      grid-template-rows var(--motion-base) var(--motion-ease),
+      visibility 0s var(--motion-base);
+  }
+
+  /* The clip reaches 8px past each side, so a question's focus ring (3px out, 2px wide) is never cut off. */
+  .faq__clip {
+    min-height: 0;
+    overflow: hidden;
+    margin-inline: -8px;
+    padding-inline: 8px;
   }
 
   .faq__list {

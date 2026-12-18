@@ -20,9 +20,13 @@ export function initFaq(): void {
       t.classList.toggle('is-on', on);
     }
     panel.setAttribute('aria-labelledby', tab.id);
+    // Rows of other topics fold away in CSS (data-off), so the list's height glides to fit this topic.
+    // inert takes them out of the tab order and the accessibility tree straight away.
     for (const item of items) {
       const show = item.dataset.topic === tab.dataset.topic;
-      item.hidden = !show;
+      const row = item.closest<HTMLElement>('.faq__row') ?? item;
+      row.toggleAttribute('data-off', !show);
+      row.inert = !show;
       if (!show) item.open = false;
     }
     if (focus) tab.focus();
@@ -45,44 +49,8 @@ export function initFaq(): void {
     select(tabs[next], true);
   });
 
-  // Reserve the height of the tallest topic with its questions closed, so switching tabs never moves the content
-  // below. Opening a question still grows the list, as a <details> should.
-  const reserve = () => {
-    const rowH = (item: HTMLDetailsElement) => {
-      const q = item.querySelector('summary');
-      const cs = getComputedStyle(item);
-      return (
-        (q?.offsetHeight ?? 0) +
-        parseFloat(cs.paddingTop) +
-        parseFloat(cs.paddingBottom) +
-        parseFloat(cs.borderBottomWidth)
-      );
-    };
-    const edge = parseFloat(getComputedStyle(panel).borderTopWidth);
-    // A hidden row lays nothing out, so show every row for the measurement and restore straight after
-    // (all in one task, so nothing paints in between).
-    const wasHidden = items.map((i) => i.hidden);
-    for (const i of items) i.hidden = false;
-    let max = 0;
-    for (const tab of tabs) {
-      const group = items.filter((i) => i.dataset.topic === tab.dataset.topic);
-      max = Math.max(max, group.reduce((h, i) => h + rowH(i), edge));
-    }
-    items.forEach((i, k) => (i.hidden = wasHidden[k]!));
-    panel.style.minHeight = `${Math.ceil(max)}px`;
-  };
-
   const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
   select(current(), false);
-  // Measure now, once the web fonts land, and when the FAQ's width changes (row heights change with both). A
-  // height-only resize, like a phone's URL bar showing or hiding, can't change them, so it's skipped.
-  const remeasure = reserve;
-  document.fonts?.ready.then(remeasure);
-  let width = -1;
-  new ResizeObserver((entries) => {
-    const w = entries[0]!.contentRect.width;
-    if (w === width) return;
-    width = w;
-    remeasure();
-  }).observe(panel);
+  // Turn the fold transition on only after the first topic has been laid out, so nothing animates on load.
+  requestAnimationFrame(() => requestAnimationFrame(() => panel.toggleAttribute('data-anim', true)));
 }
