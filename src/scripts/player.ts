@@ -119,8 +119,12 @@ export function initPlayer(): void {
     requestAnimationFrame(step);
   };
 
+  // After a pause the browser has to restart its sound output, and the first moment of audio is lost while the
+  // picture is already moving. Resuming steps back this far, so the sound picks up where it was paused.
+  const RESUME_BACK_S = 0.15;
   const toggle = (v: HTMLVideoElement) => {
     if (v.paused) {
+      if (!v.ended && v.currentTime > RESUME_BACK_S * 2) v.currentTime -= RESUME_BACK_S;
       void v.play().catch(() => {
         // Refused (e.g. data saver): the play button is right there.
       });
