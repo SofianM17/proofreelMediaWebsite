@@ -1,4 +1,4 @@
-"""Build the self-hosted, subset WOFF2 fonts in public/fonts/.
+"""Build the self-hosted, subset WOFF2 fonts in src/assets/fonts/ (the build gives each a content hash in its name).
 
 Sources are the Fontsource packages in devDependencies (Latin files).
 Variable fonts are pinned to the axes the brand uses, then subset.
@@ -19,7 +19,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
 NM = ROOT / "node_modules"
-OUT = ROOT / "public" / "fonts"
+OUT = ROOT / "src" / "assets" / "fonts"
 
 # Basic Latin + Latin-1 + the typographic punctuation the copy uses.
 LATIN = "U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2032-2033,U+2192,U+00D7"
@@ -124,7 +124,7 @@ def write_css() -> None:
         rules.append(
             "@font-face {\n"
             f'  font-family: "{family}";\n'
-            f'  src: url("/fonts/{file}") format("woff2");\n'
+            f'  src: url("../assets/fonts/{file}") format("woff2");\n'
             f"  font-weight: {weight};\n"
             f"  font-style: {style};\n"
             "  font-display: swap;\n"
