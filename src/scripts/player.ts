@@ -198,7 +198,6 @@ export function initPlayer(): void {
       seek.setAttribute('aria-valuetext', `${at} of ${length}`);
     });
     video.addEventListener('play', () => {
-      if (video.dataset.priming) return; // a silent warm-up (prime), not a real start
       // Any start that isn't the opening fade plays at full volume.
       if (!fadeNext) {
         if (!fading.has(video)) video.volume = 1;
@@ -250,38 +249,6 @@ export function initPlayer(): void {
     r.video.preload = preload;
     if (!r.video.getAttribute('src')) r.video.src = r.src;
   };
-  // iPhones ignore preload="auto" (WebKit bug 197608): a paused reel only gets its metadata, so a swipe waited on
-  // the poster while the reel downloaded. A muted play is allowed to load, though, so a neighbour that still has
-  // nothing buffered shortly after the current reel starts plays silently for a moment, then pauses and rewinds.
-  // Browsers that honour preload have it buffered by then and skip this.
-  const PRIME_AFTER_MS = 700;
-  const prime = (v: HTMLVideoElement) => {
-    if (!v.getAttribute('src') || v.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA || !v.paused) return;
-    v.dataset.priming = v.muted ? 'muted' : 'sound';
-    v.muted = true;
-    v.play()
-      .then(() => {
-        if (!v.dataset.priming) return; // swiped onto meanwhile: start() took over
-        v.pause();
-        v.currentTime = 0;
-      })
-      .catch(() => {
-        // Refused (Low Power Mode) or unloaded: the reel simply loads when it comes up.
-      })
-      .finally(() => endPrime(v));
-  };
-  const endPrime = (v: HTMLVideoElement) => {
-    const was = v.dataset.priming;
-    if (!was) return;
-    delete v.dataset.priming;
-    v.muted = was === 'muted';
-  };
-  // Plays the reel that just came on screen, taking over from a warm-up if one is running.
-  const start = (v: HTMLVideoElement) => {
-    endPrime(v);
-    if (v.paused) toggle(v);
-  };
-
   const unload = (v: HTMLVideoElement) => {
     if (!v.getAttribute('src')) return;
     v.pause();
@@ -307,16 +274,10 @@ export function initPlayer(): void {
     const near = saveData() ? 'metadata' : 'auto';
     load(i + 1, near);
     load(i - 1, near);
-    if (!saveData()) {
-      setTimeout(() => {
-        if (current !== i || !dialog.open || closing) return;
-        for (const j of [i + 1, i - 1]) if (reels[j]) prime(reels[j].video);
-      }, PRIME_AFTER_MS);
-    }
     const r = reels[i];
     if (hadFocus) r.play.focus({ preventScroll: true });
     // Not while closing: a reel ending during the fade-out would otherwise start the next one's sound.
-    if (byUser && !closing) start(r.video);
+    if (byUser && !closing) toggle(r.video);
     count.textContent = counter(i + 1, total);
     live.textContent = `Reel ${i + 1} of ${total}: ${tiles[i].dataset.reelCaption ?? ''}`;
     steps.forEach((b) => {
