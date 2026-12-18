@@ -3,7 +3,6 @@
  * The studio's numbers, in their own band between the hero and Selected proofs: side by side on desktop, stacked on
  * phones. They count up when the band scrolls into view (src/scripts/count-up.ts).
  */
-import Count from '../Count.astro';
 import { workStats } from '../../content/work';
 ---
 <section class="section stats" aria-label="ProofReel in numbers">
@@ -12,7 +11,7 @@ import { workStats } from '../../content/work';
       workStats.map((stat) => (
         <li class="stats__item">
           <span class="t-number">
-            <Count value={stat.value} />
+            <span aria-hidden="true" data-count="0">{stat.value}</span>
             <span class="sr-only">{stat.spoken}</span>
           </span>
           <span class="t-label stats__label">{stat.label}</span>
