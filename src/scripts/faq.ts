@@ -82,14 +82,18 @@ export function initFaq(): void {
 
   const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
   select(current(), false);
-  // Re-measure once the web fonts land and on resize (tab widths change with both).
-  reserve();
-  document.fonts?.ready.then(() => {
+  // Measure now, once the web fonts land, and when the FAQ's width changes (tab widths and row heights change with
+  // both). A height-only resize, like a phone's URL bar showing or hiding, can't change either, so it's skipped.
+  const remeasure = () => {
     moveBar(current());
     reserve();
-  });
-  window.addEventListener('resize', () => {
-    moveBar(current());
-    reserve();
-  });
+  };
+  document.fonts?.ready.then(remeasure);
+  let width = -1;
+  new ResizeObserver((entries) => {
+    const w = entries[0]!.contentRect.width;
+    if (w === width) return;
+    width = w;
+    remeasure();
+  }).observe(panel);
 }

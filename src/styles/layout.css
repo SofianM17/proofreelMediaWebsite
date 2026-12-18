@@ -95,14 +95,41 @@
 }
 
 @media (--phone) {
-  .section {
-    padding-inline: var(--space-5);
-  }
-
   /* Two sections on the same background read as one space: the gap between them is one section pad, not two.
      (Scripts sit between some sections in the markup.) */
   .section:not(.section--raised) + .section:not(.section--raised),
   .section:not(.section--raised) + script + .section:not(.section--raised) {
     padding-top: 0;
+  }
+}
+
+/* The record dot dropping in and settling with two small bounces: the nav dot's first arrival and the buttons'
+   hover dot (Header.astro, Button.astro). */
+@keyframes recdrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  65% {
+    transform: translateY(-5px);
+  }
+
+  82% {
+    transform: translateY(0);
+  }
+
+  92% {
+    transform: translateY(-1.5px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

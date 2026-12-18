@@ -1,13 +1,12 @@
 ---
 /*
  * The studio's numbers, in their own band between the hero and Selected proofs: side by side on desktop, stacked on
- * phones. They count up when the band scrolls into view: the count-up script runs once from Work.astro and counts
- * every [data-stats] group on the page, this one included.
+ * phones. They count up when the band scrolls into view (src/scripts/count-up.ts).
  */
 import { workStats } from '../../content/work';
 ---
 <section class="section stats" aria-label="ProofReel in numbers">
-  <ul class="section__inner stats__list" role="list" data-stats>
+  <ul class="section__inner stats__list" role="list" data-stats data-enhance>
     {
       workStats.map((stat) => (
         <li class="stats__item">
@@ -21,6 +20,11 @@ import { workStats } from '../../content/work';
     }
   </ul>
 </section>
+
+<script>
+  import { initCountUp } from '../../scripts/count-up';
+  initCountUp();
+</script>
 
 <style>
   .stats {

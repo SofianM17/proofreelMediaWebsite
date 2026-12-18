@@ -6,6 +6,8 @@
  * on click; the front one opens the player (player.ts). Arrow keys, the step buttons and a sideways swipe also turn
  * it. Only the front reel's link is in the Tab order; reels out of view are inert.
  */
+import { counter } from '../lib/format';
+
 /** How far a side reel sits from the front one, as a share of a card's width. */
 const SIDE = 0.62;
 /** How far round the ring one reel is, and how much a side reel turns inward (degrees). */
@@ -25,8 +27,12 @@ function setUp(cover: HTMLElement): void {
   const live = cover.querySelector<HTMLElement>('[data-cover-live]');
   const n = items.length;
   if (!stage || n < 2) return;
-  const pad = (k: number) => String(k).padStart(2, '0');
   let at = 0;
+  // A card's width, read only when the layout changes (the ResizeObserver below), never per drag move.
+  let w = items[0]?.offsetWidth || 270;
+  // How far a side reel sits from the front one, in pixels, and card i's place on the ring (0 = front, 1..n-1 round).
+  const step = () => w * SIDE;
+  const ringPos = (i: number) => (((i - at) % n) + n) % n;
 
   // A card's resting look `k` places from the front (whole numbers): around the ring by ANGLE per place, back in
   // depth as it goes, turned inward, shrunk, dimmed and blurred toward the sides, gone past them.
@@ -46,9 +52,9 @@ function setUp(cover: HTMLElement): void {
   // blended straight between the two resting looks, which is exactly what the CSS transition does for an arrow
   // turn, so a drag and a click take the same path.
   const place = (p: number) => {
-    const r = ((items[0]?.offsetWidth || 270) * SIDE) / Math.sin(ANGLE);
+    const r = step() / Math.sin(ANGLE);
     items.forEach((item, i) => {
-      let pos = (((i - at) % n) + n) % n;
+      let pos = ringPos(i);
       // With an even count one card sits exactly opposite the front. It waits on the side the drag is coming from,
       // so a drag to the right brings it in on the left (and a drag to the left on the right).
       if (pos > n / 2 || (pos === n / 2 && p > 0)) pos -= n;
@@ -70,7 +76,7 @@ function setUp(cover: HTMLElement): void {
     const hadFocus = items[at]?.contains(document.activeElement);
     at = ((next % n) + n) % n;
     items.forEach((item, i) => {
-      let pos = (((i - at) % n) + n) % n;
+      let pos = ringPos(i);
       if (pos > Math.floor(n / 2)) pos -= n;
       item.dataset.pos = String(Math.abs(pos) <= 1 ? pos : 9);
       item.inert = Math.abs(pos) > 1;
@@ -79,7 +85,7 @@ function setUp(cover: HTMLElement): void {
       if (link) link.tabIndex = pos === 0 ? 0 : -1;
       if (pos !== 0) link?.dispatchEvent(new Event('reel:stop'));
     });
-    if (count) count.textContent = `${pad(at + 1)} / ${pad(n)}`;
+    if (count) count.textContent = counter(at + 1, n);
     if (announce && live) {
       const cap = items[at].querySelector<HTMLElement>('[data-reel-caption]')?.dataset.reelCaption ?? '';
       live.textContent = `Reel ${at + 1} of ${n}: ${cap}`;
@@ -89,9 +95,10 @@ function setUp(cover: HTMLElement): void {
   };
 
   show(0);
-  cover.classList.add('is-ready'); // shows the arrows, and keeps the 3D layout (Base.astro)
+  cover.classList.add('is-ready'); // shows the arrows, and keeps the 3D layout (data-enhance, Base.astro)
   // Card widths change with the layout (phone and desktop sizes), and the ring is laid out in pixels.
   new ResizeObserver(() => {
+    w = items[0]?.offsetWidth || 270;
     if (!cover.classList.contains('is-dragging')) place(0);
   }).observe(stage);
 
@@ -111,7 +118,6 @@ function setUp(cover: HTMLElement): void {
   let start: { x: number; y: number; touch: boolean; dragging: boolean } | null = null;
   let progress = 0;
   let swipedAt = 0;
-  const step = () => (items[0]?.offsetWidth || 270) * SIDE;
 
   const release = () => {
     cover.classList.remove('is-dragging');

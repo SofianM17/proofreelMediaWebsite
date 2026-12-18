@@ -12,12 +12,6 @@ html {
   text-size-adjust: 100%;
 }
 
-@media (--phone) {
-  html {
-    scroll-padding-top: var(--layout-header-height-phone);
-  }
-}
-
 @media (--motion-ok) {
   html {
     scroll-behavior: smooth;

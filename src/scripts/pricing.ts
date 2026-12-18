@@ -4,6 +4,8 @@
  *   built-in "with motion graphics" value) and announces the new prices in a polite live region.
  * - The phone plan carousel: position dots, and a tab stop only while the row actually scrolls.
  */
+import { perFrame } from './frame';
+
 export function initPricing(): void {
   const sec = document.querySelector<HTMLElement>('[data-pricing]');
   if (!sec) return;
@@ -58,19 +60,7 @@ function initCarousel(sec: HTMLElement): void {
     dots.forEach((d, i) => d.classList.toggle('is-on', i === at));
   };
 
-  let ticking = false;
-  row.addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        update();
-      });
-    },
-    { passive: true },
-  );
+  row.addEventListener('scroll', perFrame(update), { passive: true });
   new ResizeObserver(update).observe(row);
   update();
 }

@@ -6,7 +6,6 @@ export const breakpoints = {
   motionOk: '(prefers-reduced-motion: no-preference)',
 } as const;
 
-/** Read a CSS custom property (token) at runtime, e.g. for WebGL colours. */
-export function token(name: `--${string}`, el: Element = document.documentElement): string {
-  return getComputedStyle(el).getPropertyValue(name).trim();
-}
+/** True when the visitor asked to save data (Save-Data / Lite mode): heavy extras stay off. */
+export const saveData = (): boolean =>
+  !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;

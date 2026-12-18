@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { clock } from '../lib/format';
 import { site } from '../lib/site';
 import timingGap from '../assets/reels/baseline-energy/timing-gap.webp';
 import restaurantOwners from '../assets/reels/baseline-energy/restaurant-owners.webp';
@@ -29,7 +30,6 @@ export interface CaseStudy {
   slug: string;
   brand: string;
   agency: string;
-  credit: string;
   industry: string;
   path: string;
   reels: Reel[];
@@ -48,12 +48,9 @@ export const baseline = {
   slug: 'baseline-energy',
   brand: 'Baseline Energy',
   agency: 'Digital Hive Solutions',
-  credit: 'Shot and edited with Digital Hive Solutions',
   industry: 'Energy advisory, Alberta',
   reelCount: 20,
-  batchCount: 4,
   path: '/work/baseline-energy/',
-  caseStudyPath: '/work/baseline-energy/',
   summary: 'Electricity explained for Alberta business owners: rates, timing and the myths that cost them.',
   effort: { shootDays: '1', shootDaysSpoken: '1', reelsDelivered: 20 },
   reels: [
@@ -97,7 +94,6 @@ export const lucid = {
   slug: 'lucid-strategic-intelligence',
   brand: 'Lucid Strategic Intelligence',
   agency: 'Digital Hive Solutions',
-  credit: 'Shot and edited with Digital Hive Solutions',
   industry: 'Capital raising and project finance advisory',
   path: '/work/lucid-strategic-intelligence/',
   summary: 'Capital raising made plain for founders: what banks and investors look for before they fund.',
@@ -149,9 +145,6 @@ export const lucid = {
 } satisfies CaseStudy;
 
 export const caseStudies: CaseStudy[] = [baseline, lucid];
-
-/** The landing page's reels: Baseline's. */
-export const reels: Reel[] = baseline.reels;
 
 /** Baseline's result on the landing Work row. Lucid has none yet, so it shows none. */
 export const baselineProof = { value: '5x', spoken: '5 times', label: 'Instagram page growth, month over month' };
@@ -205,5 +198,5 @@ export function reelSourceList(cs: CaseStudy, reel: Reel) {
 
 /** "0:32" */
 export function reelLength(reel: Reel): string {
-  return `${Math.floor(reel.seconds / 60)}:${String(reel.seconds % 60).padStart(2, '0')}`;
+  return clock(reel.seconds);
 }

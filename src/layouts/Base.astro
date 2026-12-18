@@ -40,14 +40,15 @@ const jsonLd = graph([organization(), website(), ...schema]);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Marks JS as available before first paint, so JS-only markup (Services D1, the stats' starting values, the Work
-         carousels) never flashes in or out. If the page's bundled script never ran (blocked, failed to load or threw), those
-         sections are still not .is-ready when the page has loaded, so drop the class and fall back to the no-JS views. -->
+         carousels) never flashes in or out. Each such element carries data-enhance, and its script marks it .is-ready.
+         If one is still not ready when the page has loaded (its script was blocked, failed to load or threw), drop the
+         class and every section falls back to its no-JS view. -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
         addEventListener('load', function () {
-          if (document.querySelector('[data-svc]:not(.is-ready), [data-stats]:not(.is-ready), [data-cover]:not(.is-ready)')) d.classList.remove('js');
+          if (document.querySelector('[data-enhance]:not(.is-ready)')) d.classList.remove('js');
         });
       })();
     </script>

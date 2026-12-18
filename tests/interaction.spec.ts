@@ -14,6 +14,15 @@ const axe = async (page: Page, label: string) => {
   expect(results.violations, `${label}: ${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
 };
 
+/** Clicks a reel tile (the page's first by default) and waits for the player to open. */
+const openPlayer = async (page: Page, tile = page.locator('a[data-reel-sources]').first()) => {
+  await tile.scrollIntoViewIfNeeded();
+  await tile.click();
+  const dialog = page.locator('dialog.player');
+  await expect(dialog).toBeVisible();
+  return dialog;
+};
+
 const reducedMotion = (page: Page) => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 test('FAQ tabs filter by topic and follow the ARIA tabs pattern', async ({ page }) => {
@@ -123,13 +132,15 @@ test('Services: D1 with motion, the static row under reduced motion', async ({ p
 });
 
 test('headline settles on the real H1 and keeps one accessible name', async ({ page }) => {
+  // A fake clock, so the full roll below takes no real time.
+  await page.clock.install();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
     'Short videos that turn attention into clients.',
   );
   if (!(await reducedMotion(page))) {
     // One full roll is 4 x 2.8 s; then it stops on the first pair.
-    await page.waitForTimeout(11_600);
+    await page.clock.runFor(11_600);
   }
   await expect(page.locator('.hero [data-roll]').first().locator('.is-on')).toHaveText('attention');
 });
@@ -182,13 +193,10 @@ test('every work stat counts up to its real value', async ({ page }) => {
 
 test('a landing tile opens every reel of its own case, and closing returns to the landing page', async ({ page }) => {
   await page.goto('/');
-  const dialog = page.locator('dialog.player');
   // The Lucid carousel holds all six of its reels, and its feed holds only Lucid's.
-  const lucidTile = page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]').first();
-  await expect(page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]')).toHaveCount(6);
-  await lucidTile.scrollIntoViewIfNeeded();
-  await lucidTile.click();
-  await expect(dialog).toBeVisible();
+  const lucid = page.locator('#work a[data-reel-group="lucid-strategic-intelligence"]');
+  await expect(lucid).toHaveCount(6);
+  const dialog = await openPlayer(page, lucid.first());
   await expect(dialog.locator('.player__slide')).toHaveCount(6);
   await expect(dialog.locator('[data-player-count]')).toHaveText('01 / 06');
   await expect(dialog.locator('.player__video').first()).toHaveAttribute('src', /\/lucid-strategic-intelligence\//);
@@ -196,9 +204,7 @@ test('a landing tile opens every reel of its own case, and closing returns to th
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
   // A Baseline tile then opens Baseline's feed instead.
-  const baseTile = page.locator('#work a[data-reel-group="baseline-energy"]').first();
-  await baseTile.scrollIntoViewIfNeeded();
-  await baseTile.click();
+  await openPlayer(page, page.locator('#work a[data-reel-group="baseline-energy"]').first());
   await expect(dialog.locator('.player__slide')).toHaveCount(4);
   await expect(dialog.locator('.player__video').first()).toHaveAttribute('src', /\/baseline-energy\//);
 });
@@ -220,10 +226,7 @@ test('footer dot hops in with motion and stays put under reduced motion', async 
 test('a reel tile opens the feed at that reel, and closing drops every video', async ({ page }) => {
   await page.goto('/');
   const tile = page.locator('a[data-reel-sources]').first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
-  const dialog = page.locator('dialog.player');
-  await expect(dialog).toBeVisible();
+  const dialog = await openPlayer(page, tile);
   const first = dialog.locator('.player__video').first();
   await expect(first).toHaveAttribute('src', /\/baseline-energy\/.+\.mp4$/);
   await expect(dialog.locator('[data-player-count]')).toHaveText('01 / 04');
@@ -258,11 +261,7 @@ test('case study reels are tiles that open the shared player and load no video u
 test('clicking the background around the reel closes the player', async ({ page, isMobile }) => {
   test.skip(isMobile, 'On phones the reel fills the screen');
   await page.goto('/');
-  const tile = page.locator('a[data-reel-sources]').first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
-  const dialog = page.locator('dialog.player');
-  await expect(dialog).toBeVisible();
+  const dialog = await openPlayer(page);
   // Clicking the video itself keeps it open.
   await page.locator('.player__video').first().click({ position: { x: 100, y: 100 } });
   await expect(dialog).toBeVisible();
@@ -313,7 +312,7 @@ test('hovering a reel previews it, and clicking opens the player from the same m
   const box = (await tile.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   // Reduced motion keeps the poster still.
-  if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  if (await reducedMotion(page)) {
     await page.waitForTimeout(600);
     await expect(tile.locator('video')).toHaveCount(0);
     return;
@@ -358,11 +357,7 @@ test('closing mid-scroll stops the sound and gives the page its scroll back', as
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  const tile = page.locator('a[data-reel-sources]').first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
-  const dialog = page.locator('dialog.player');
-  await expect(dialog).toBeVisible();
+  const dialog = await openPlayer(page);
   await page.mouse.move(120, 400);
   await page.mouse.wheel(0, 900);
   await page.mouse.click(120, 400);
@@ -374,10 +369,7 @@ test('closing mid-scroll stops the sound and gives the page its scroll back', as
 test('a volume key after opening with the mouse shows no focus ring in the player', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Mouse and hardware keys are a desktop case');
   await page.goto('/');
-  const tile = page.locator('a[data-reel-sources]').first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
-  await expect(page.locator('dialog.player')).toBeVisible();
+  await openPlayer(page);
   await page.keyboard.press('AudioVolumeUp');
   await page.keyboard.press('AudioVolumeDown');
   const ringed = await page.evaluate(() =>
@@ -392,9 +384,7 @@ test('a volume key after opening with the mouse shows no focus ring in the playe
 
 test('swiping or scrolling the feed moves to the next reel and pauses the last', async ({ page }) => {
   await page.goto('/work/lucid-strategic-intelligence/');
-  const tile = page.locator('a[data-reel-sources]').first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
+  await openPlayer(page);
   const feed = page.locator('[data-player-feed]');
   const count = page.locator('[data-player-count]');
   await expect(count).toHaveText('01 / 06');

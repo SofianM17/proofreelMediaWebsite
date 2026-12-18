@@ -93,7 +93,7 @@ const videos = await Promise.all(
         {
           cs.reels.map((reel) => (
             <li class="cs-reels__item" id={`reel-${reel.slug}`}>
-              <ReelTile cs={cs} reel={reel} href={reelSources(cs, reel).h264} sizes="(max-width: 767px) 45vw, 300px" frost={false} />
+              <ReelTile cs={cs} reel={reel} href={reelSources(cs, reel).h264} sizes="(max-width: 767px) 45vw, 300px" />
             </li>
           ))
         }
@@ -275,10 +275,6 @@ const videos = await Promise.all(
   }
 
   @media (--phone) {
-    .crumbs {
-      padding-inline: var(--space-5);
-    }
-
     .cs-hero {
       padding-block: var(--space-10) 72px;
     }

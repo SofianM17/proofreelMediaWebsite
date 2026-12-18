@@ -93,40 +93,11 @@ const { href, variant = 'primary', size = 'md', class: className } = Astro.props
 
   .btn:hover .btn__rec,
   .btn:focus-visible .btn__rec {
-    animation: recdrop var(--duration-drop) cubic-bezier(0.3, 0, 0.4, 1) forwards;
+    animation: recdrop var(--motion-drop) var(--motion-ease-drop) forwards;
   }
 
   .btn:hover .btn__label,
   .btn:focus-visible .btn__label {
     transform: translateX(6px);
-  }
-
-  @keyframes recdrop {
-    0% {
-      opacity: 0;
-      transform: translateY(-16px);
-    }
-
-    45% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    65% {
-      transform: translateY(-5px);
-    }
-
-    82% {
-      transform: translateY(0);
-    }
-
-    92% {
-      transform: translateY(-1.5px);
-    }
-
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 </style>

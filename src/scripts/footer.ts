@@ -1,3 +1,4 @@
+import { pad2 } from '../lib/format';
 import { breakpoints } from '../styles/tokens/breakpoints';
 
 /**
@@ -30,11 +31,21 @@ export function initFooter(): void {
   const out = footer.querySelector<HTMLElement>('[data-tc-out]');
   if (!tc || !out) return;
   tc.hidden = false;
-  const pad = (n: number) => String(n).padStart(2, '0');
   let sec = 0;
+  // The count keeps going all visit, but the digits are only rewritten while the counter is on screen.
+  let seen = !('IntersectionObserver' in window);
+  const render = () => {
+    out.textContent = `REC ${pad2(Math.floor(sec / 3600))}:${pad2(Math.floor(sec / 60) % 60)}:${pad2(sec % 60)}`;
+  };
+  if (!seen) {
+    new IntersectionObserver((entries) => {
+      seen = entries.some((e) => e.isIntersecting);
+      if (seen) render();
+    }).observe(tc);
+  }
   window.setInterval(() => {
     if (document.hidden) return;
     sec += 1;
-    out.textContent = `REC ${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+    if (seen) render();
   }, 1000);
 }
