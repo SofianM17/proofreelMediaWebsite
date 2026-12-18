@@ -473,6 +473,23 @@ test('the reels either side of the one playing buffer ahead, and only those', as
   await expect.poll(state).toEqual(['-', 'auto', 'auto', 'auto', '-', '-']);
 });
 
+test('where preload is ignored (iPhone), the next reel warms up silently and is ready before the swipe', async ({ page }) => {
+  // iOS Safari keeps a paused video at preload="none"/"metadata" whatever the page asks: emulate that.
+  await page.addInitScript(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'preload')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'preload', { get: d.get, set() {}, configurable: true });
+  });
+  await page.goto('/work/lucid-strategic-intelligence/');
+  await openPlayer(page);
+  const next = page.locator('.player__video').nth(1);
+  await expect.poll(() => next.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 10000 }).toBeGreaterThanOrEqual(2);
+  // Left paused at the start, with its sound setting as it was.
+  await expect.poll(() => next.evaluate((v: HTMLVideoElement) => v.paused && !v.muted && v.currentTime === 0 && !v.dataset.priming)).toBe(true);
+  await page.locator('[data-player-feed]').evaluate((f) => f.scrollBy({ top: f.clientHeight, behavior: 'instant' }));
+  await expect(page.locator('[data-player-count]')).toHaveText('02 / 06');
+  await expect.poll(() => next.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted)).toBe(true);
+});
+
 test('on a phone the reel counter and Close sit apart over a top shade', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Phone layout');
   await page.goto('/');
