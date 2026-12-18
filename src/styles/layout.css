@@ -60,13 +60,44 @@
   }
 }
 
-/* Count-up stats (src/scripts/count-up.ts): the server renders the final numbers for no-JS and reduced motion. With
-   JS and motion they stay hidden (space kept, no shift) until the script swaps in the starting value and marks the
-   row .is-ready, so they never show their final value, drop to 0 and count up again. If the script never runs,
-   Base.astro drops html.js once the page has loaded and the final numbers show. */
+/* Count-up stats (Count.astro, src/scripts/count-up.ts): the server renders the final numbers for no-JS and reduced
+   motion. With JS and motion the number is drawn from --count instead, which starts at --from and animates to --to once
+   the row is .is-in. The row stays hidden (space kept, no shift) until the script marks it .is-ready, so a number
+   never shows its final value, drops and counts up again. If the script never runs, Base.astro drops html.js once
+   the page has loaded and the final numbers show. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes count-up {
+  to {
+    --count: var(--to);
+  }
+}
+
 @media (--motion-ok) {
+  :root.js [data-count] {
+    --count: var(--from);
+
+    counter-reset: n var(--count);
+  }
+
   :root.js [data-stats]:not(.is-ready) [data-count] {
     visibility: hidden;
+  }
+
+  :root.js [data-count]::before {
+    content: counter(n);
+  }
+
+  :root.js [data-count] > .count__n {
+    display: none;
+  }
+
+  :root.js [data-stats].is-in [data-count] {
+    animation: count-up var(--motion-count-up) var(--motion-ease-out-cubic) forwards;
   }
 }
 
