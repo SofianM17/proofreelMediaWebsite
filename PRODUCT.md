@@ -49,7 +49,6 @@ A one-person Calgary studio whose founder is a full-time web developer and video
 - Performance: Lighthouse 100 for Accessibility, Best Practices and SEO; Performance at least 95 on mobile (floor 90). Critical CSS inlined, fonts self-hosted and subset, raster images WebP (SVG logo, favicon and PNG/JPG social images excepted).
 - Video: reels load on hover, focus or tap; only one video plays at a time; videos pause when scrolled out of view; no visible pause buttons on hero or background motion; no transcripts or caption files for portfolio reels. Source files are compressed with ffmpeg (4K AV1 + HEVC for desktop, 1080p for phones), audio normalized to -16 LUFS.
 - Motion: premium motion is welcome, but no scroll-jacking.
-- Open: the real Cal.com booking URL (src/lib/site.ts still points to https://cal.com/).
 
 ## Brand Commitments
 
