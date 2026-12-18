@@ -419,6 +419,22 @@ test('closing mid-scroll stops the sound and gives the page its scroll back', as
   expect(errors).toEqual([]);
 });
 
+test('where volume is read-only (iPhone), Close silences the reel at once', async ({ page }) => {
+  // iOS ignores writes to volume: emulate that, so the sound can't fade.
+  await page.addInitScript(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'volume', { get: d.get, set() {}, configurable: true });
+  });
+  await page.goto('/');
+  const dialog = await openPlayer(page);
+  const v = dialog.locator('.player__video').first();
+  await expect.poll(() => v.evaluate((el: HTMLVideoElement) => !el.paused), { timeout: 8000 }).toBe(true);
+  await dialog.locator('[data-player-close]').click();
+  // Paused before the player has finished fading out.
+  expect(await v.evaluate((el: HTMLVideoElement) => el.paused || !el.getAttribute('src'))).toBe(true);
+  await expect(dialog).not.toHaveAttribute('open');
+});
+
 test('a volume key after opening with the mouse shows no focus ring in the player', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Mouse and hardware keys are a desktop case');
   await page.goto('/');
@@ -446,6 +462,29 @@ test('swiping or scrolling the feed moves to the next reel and pauses the last',
   await expect(page.locator('[data-player-live]')).toHaveText(/^Reel 2 of 6: /);
   await expect.poll(() => page.locator('.player__video').first().evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   await expect(page.locator('.player__video').nth(1)).toHaveAttribute('src', /\/bank-financing/);
+});
+
+test('the reels either side of the one playing buffer ahead, and only those', async ({ page }) => {
+  await page.goto('/work/lucid-strategic-intelligence/');
+  await openPlayer(page, page.locator('a[data-reel-sources]').nth(2));
+  const videos = page.locator('.player__video');
+  await expect(page.locator('[data-player-count]')).toHaveText('03 / 06');
+  const state = () => videos.evaluateAll((vs: HTMLVideoElement[]) => vs.map((v) => (v.getAttribute('src') ? v.preload : '-')));
+  await expect.poll(state).toEqual(['-', 'auto', 'auto', 'auto', '-', '-']);
+});
+
+test('on a phone the reel counter and Close sit apart over a top shade', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Phone layout');
+  await page.goto('/');
+  const dialog = await openPlayer(page);
+  const count = await dialog.locator('[data-player-count]').boundingBox();
+  const close = await dialog.locator('[data-player-close]').boundingBox();
+  expect(count && close).toBeTruthy();
+  // Well apart, and on one line (their centres within a pixel).
+  expect(close!.x - (count!.x + count!.width)).toBeGreaterThan(120);
+  expect(Math.abs(count!.y + count!.height / 2 - (close!.y + close!.height / 2))).toBeLessThan(1.5);
+  const shade = await dialog.evaluate((d) => getComputedStyle(d, '::before').backgroundImage);
+  expect(shade).toContain('linear-gradient');
 });
 
 test('the reel feed works from the keyboard on the landing and case study pages', async ({ page, isMobile }) => {

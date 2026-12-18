@@ -328,6 +328,15 @@
       background-color: var(--color-black);
     }
 
+    /* Held upright, the reel fills the screen edge to edge like Instagram: most phones are taller than 9:16, so
+       "contain" left black bands above and below (and the top shade sat on black). This trims a sliver off each
+       side instead. Turned sideways the whole reel shows. */
+    @media (orientation: portrait) {
+      :global(.player__video) {
+        object-fit: cover;
+      }
+    }
+
     :global(.player__bar) {
       padding-bottom: max(12px, env(safe-area-inset-bottom));
       border-radius: 0;
@@ -347,10 +356,31 @@
       display: none;
     }
 
+    /* The top bar sits over the video here, so a shade like the controls' one at the foot keeps it readable on a
+       bright frame. It lets taps through to the reel. */
+    .player::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: var(--z-raised);
+      height: calc(112px + env(safe-area-inset-top));
+      background-image: linear-gradient(var(--color-surface-fade), transparent);
+      pointer-events: none;
+    }
+
+    /* Counter at the left edge, Close at the right: the full width apart, on one line, centred on each other. */
+    .player__count,
+    .player__close {
+      z-index: var(--z-raised-front);
+      top: max(16px, env(safe-area-inset-top));
+    }
+
     .player__count {
-      top: 30px;
-      left: auto;
-      right: 120px;
+      left: var(--space-4);
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--color-text-heading);
     }
 
     .player__close {
