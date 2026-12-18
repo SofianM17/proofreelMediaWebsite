@@ -353,7 +353,7 @@
       content: '';
       position: absolute;
       inset: 0 0 auto;
-      z-index: 1;
+      z-index: var(--z-raised);
       height: calc(112px + env(safe-area-inset-top));
       background-image: linear-gradient(var(--color-surface-fade), transparent);
       pointer-events: none;
@@ -362,7 +362,7 @@
     /* Counter at the left edge, Close at the right: the full width apart, on one line, centred on each other. */
     .player__count,
     .player__close {
-      z-index: 2;
+      z-index: var(--z-raised-front);
       top: max(16px, env(safe-area-inset-top));
     }
 
