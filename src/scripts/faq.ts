@@ -19,7 +19,28 @@ export function initFaq(): void {
     list.style.setProperty('--bw', `${tab.offsetWidth}px`);
   };
 
-  const select = (tab: HTMLButtonElement, focus: boolean) => {
+  // The list fits the active topic. When the topic changes, its height eases from the old size to the new one
+  // (clipped meanwhile, so a taller topic never spills over the section below); reduced motion jumps straight there.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let resizing: Animation | undefined;
+  const ms = (time: string) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000);
+  const easeHeight = (change: () => void) => {
+    const from = panel.getBoundingClientRect().height;
+    resizing?.cancel();
+    change();
+    const to = panel.getBoundingClientRect().height;
+    if (reduced.matches || Math.abs(to - from) < 1) return;
+    const cs = getComputedStyle(panel);
+    resizing = panel.animate(
+      { height: [`${from}px`, `${to}px`], overflow: ['clip', 'clip'] },
+      {
+        duration: ms(cs.getPropertyValue('--motion-base')) || 280,
+        easing: cs.getPropertyValue('--motion-ease').trim() || 'ease',
+      },
+    );
+  };
+
+  const select = (tab: HTMLButtonElement, focus: boolean, animate = false) => {
     for (const t of tabs) {
       const on = t === tab;
       t.setAttribute('aria-selected', String(on));
@@ -27,18 +48,22 @@ export function initFaq(): void {
       t.classList.toggle('is-on', on);
     }
     panel.setAttribute('aria-labelledby', tab.id);
-    for (const item of items) {
-      const show = item.dataset.topic === tab.dataset.topic;
-      item.hidden = !show;
-      if (!show) item.open = false;
-    }
+    const filter = () => {
+      for (const item of items) {
+        const show = item.dataset.topic === tab.dataset.topic;
+        item.hidden = !show;
+        if (!show) item.open = false;
+      }
+    };
+    if (animate) easeHeight(filter);
+    else filter();
     moveBar(tab);
     if (focus) tab.focus();
   };
 
   list.addEventListener('click', (e) => {
     const tab = (e.target as Element).closest<HTMLButtonElement>('[role="tab"]');
-    if (tab) select(tab, false);
+    if (tab && tab.getAttribute('aria-selected') !== 'true') select(tab, false, true);
   });
   list.addEventListener('keydown', (e) => {
     const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
@@ -50,44 +75,15 @@ export function initFaq(): void {
     else if (e.key === 'End') next = tabs.length - 1;
     if (next < 0) return;
     e.preventDefault();
-    select(tabs[next], true);
+    if (next !== i) select(tabs[next], true, true);
+    else tabs[next].focus();
   });
-
-  // Reserve the height of the tallest topic with its questions closed, so switching tabs never moves the content
-  // below. Opening a question still grows the list, as a <details> should.
-  const reserve = () => {
-    const rowH = (item: HTMLDetailsElement) => {
-      const q = item.querySelector('summary');
-      const cs = getComputedStyle(item);
-      return (
-        (q?.offsetHeight ?? 0) +
-        parseFloat(cs.paddingTop) +
-        parseFloat(cs.paddingBottom) +
-        parseFloat(cs.borderBottomWidth)
-      );
-    };
-    const edge = parseFloat(getComputedStyle(panel).borderTopWidth);
-    // A hidden row lays nothing out, so show every row for the measurement and restore straight after
-    // (all in one task, so nothing paints in between).
-    const wasHidden = items.map((i) => i.hidden);
-    for (const i of items) i.hidden = false;
-    let max = 0;
-    for (const tab of tabs) {
-      const group = items.filter((i) => i.dataset.topic === tab.dataset.topic);
-      max = Math.max(max, group.reduce((h, i) => h + rowH(i), edge));
-    }
-    items.forEach((i, k) => (i.hidden = wasHidden[k]!));
-    panel.style.minHeight = `${Math.ceil(max)}px`;
-  };
 
   const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
   select(current(), false);
-  // Measure now, once the web fonts land, and when the FAQ's width changes (tab widths and row heights change with
-  // both). A height-only resize, like a phone's URL bar showing or hiding, can't change either, so it's skipped.
-  const remeasure = () => {
-    moveBar(current());
-    reserve();
-  };
+  // Re-place the underline once the web fonts land and when the FAQ's width changes (tab widths change with both).
+  // A height-only resize, like a phone's URL bar showing or hiding, can't change them, so it's skipped.
+  const remeasure = () => moveBar(current());
   document.fonts?.ready.then(remeasure);
   let width = -1;
   new ResizeObserver((entries) => {
