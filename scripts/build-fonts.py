@@ -36,6 +36,15 @@ SYSTEM = {
     "Times New Roman": "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
     "Courier New": "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
 }
+
+# The same Liberation fonts by name, so the fallback also works on Linux, which has them instead of the Microsoft
+# fonts. local() only matches a font's own name, so without these the overrides never apply there and text reflows
+# when the web font arrives (Lighthouse CI runs on Linux).
+LINUX = {
+    "Arial": "Liberation Sans",
+    "Times New Roman": "Liberation Serif",
+    "Courier New": "Liberation Mono",
+}
 SAMPLE = "the quick brown fox jumps over the lazy dog THE QUICK BROWN FOX 0123456789 , . ' "
 
 # (family, weight, style, file, fallback system font, font-display)
@@ -124,7 +133,7 @@ def write_css() -> None:
         rules.append(
             "@font-face {\n"
             f'  font-family: "{family} Fallback";\n'
-            f'  src: local("{system}");\n'
+            f'  src: local("{system}"), local("{LINUX[system]}");\n'
             f"  font-style: {style};\n"
             f"  size-adjust: {adjust * 100:.2f}%;\n"
             f"  ascent-override: {ascent * 100:.2f}%;\n"

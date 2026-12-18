@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://proofreelmedia.ca/sitemap-index.xml
+Sitemap: https://proofreelmedia.ca/video-sitemap.xml

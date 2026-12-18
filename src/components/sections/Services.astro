@@ -350,10 +350,6 @@ const total = pad(services.length);
     color: var(--color-text-body);
   }
 
-  .svc-steps__btn:focus-visible {
-    outline-offset: 2px;
-  }
-
   .svc-steps__item.is-done .svc-steps__btn {
     opacity: 0.6;
   }
@@ -391,7 +387,7 @@ const total = pad(services.length);
     background-color: var(--bg);
     border: var(--border-hairline) solid var(--bd);
     border-radius: var(--radius-4);
-    box-shadow: 0 -18px 40px rgb(0 0 0 / 35%);
+    box-shadow: 0 -18px 40px var(--color-shadow-soft);
     transform-origin: 50% 0;
   }
 
@@ -497,9 +493,16 @@ const total = pad(services.length);
       padding-bottom: var(--space-6);
     }
 
+    /* The stack starts close under the tabs; as the page scrolls, the first card drifts down to the centre line
+       and pins there (it is sticky at --svc-ctop). */
     .svc-split {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--svc-gapv);
+      gap: var(--space-6);
+    }
+
+    /* No dwell under the last card on phones: it pins, then the stack scrolls away, leaving one section pad. */
+    .svc-stack::after {
+      display: none;
     }
 
     .svc-split::after {
@@ -560,6 +563,13 @@ const total = pad(services.length);
       transition: color var(--motion-fast) var(--motion-ease);
     }
 
+    /* A short label like "Edit" is narrower than a fingertip: widen the hit area to 44px without moving the text. */
+    .svc-tabs__btn::after {
+      content: '';
+      position: absolute;
+      inset: 0 min(0px, (100% - var(--tap-target)) / 2);
+    }
+
     .svc-tabs__btn.is-on {
       color: var(--color-text-body);
     }
@@ -567,11 +577,6 @@ const total = pad(services.length);
     .svc-tabs__btn.is-done {
       color: var(--color-text-body);
       opacity: 0.6;
-    }
-
-    .svc-tabs__btn:focus-visible {
-      outline-offset: -2px;
-      border-radius: var(--radius-1);
     }
 
     .svc-tabs__line {

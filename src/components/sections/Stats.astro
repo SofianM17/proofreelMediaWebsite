@@ -1,0 +1,79 @@
+---
+/*
+ * The studio's numbers, in their own band between the hero and Selected proofs: side by side on desktop, stacked on
+ * phones. They count up when the band scrolls into view: the count-up script runs once from Work.astro and counts
+ * every [data-stats] group on the page, this one included.
+ */
+import { workStats } from '../../content/work';
+---
+<section class="section stats" aria-label="ProofReel in numbers">
+  <ul class="section__inner stats__list" role="list" data-stats>
+    {
+      workStats.map((stat) => (
+        <li class="stats__item">
+          <span class="t-number">
+            <span aria-hidden="true" data-count="0">{stat.value}</span>
+            <span class="sr-only">{stat.spoken}</span>
+          </span>
+          <span class="t-label stats__label">{stat.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .stats {
+    padding-block: var(--layout-band-pad);
+    border-block: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .stats__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stats__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-inline: var(--space-8);
+  }
+
+  .stats__item:first-child {
+    padding-inline-start: 0;
+  }
+
+  .stats__item + .stats__item {
+    border-inline-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .stats__label {
+    color: var(--color-text-muted);
+  }
+
+  @media (--phone) {
+    .stats__list {
+      grid-template-columns: 1fr;
+    }
+
+    .stats__item {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-5);
+      padding: var(--space-5) 0;
+    }
+
+    .stats__item + .stats__item {
+      border-inline-start: 0;
+      border-top: var(--border-hairline) solid var(--color-line-subtle);
+    }
+
+    .stats__item .t-number {
+      min-width: 4.2ch;
+    }
+  }
+</style>

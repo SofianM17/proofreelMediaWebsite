@@ -3,10 +3,20 @@ import { breakpoints } from '../styles/tokens/breakpoints';
 /**
  * Work stats count up once (from data-count: 0, or 1 for a multiple like 5x), when 40% of the row is in view (1.4 s, ease-out). The numbers are aria-hidden
  * (screen readers get the sr-only spoken value), and without JS or with reduced motion the final numbers just show.
+ * The server renders the final numbers (the no-JS view). With JS and motion, CSS (src/styles/layout.css) keeps them
+ * hidden until the row is .is-ready, so the first number anyone sees is the starting one, never the final one first.
  */
 export function initCountUp(): void {
-  const row = document.querySelector<HTMLElement>('[data-stats]');
-  if (!row || !matchMedia(breakpoints.motionOk).matches || !('IntersectionObserver' in window)) return;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-stats]'));
+  if (!matchMedia(breakpoints.motionOk).matches || !('IntersectionObserver' in window)) {
+    for (const row of rows) row.classList.add('is-ready');
+    return;
+  }
+  // Each [data-stats] group (the studio numbers, then each case row) counts when it comes into view.
+  for (const row of rows) countRow(row);
+}
+
+function countRow(row: HTMLElement): void {
   const els = Array.from(row.querySelectorAll<HTMLElement>('[data-count]'));
   const targets = els.map((el) => {
     const text = (el.textContent ?? '').trim();
@@ -19,10 +29,10 @@ export function initCountUp(): void {
     for (const t of targets) t.el.textContent = `${Math.round(t.from + (t.to - t.from) * k)}${t.suffix}`;
   };
 
-  // Start from the first value straight away (this runs before the first paint in practice). If the row is already
-  // on screen, as on tall monitors or when the browser restores a scroll position, the observer fires at once and
-  // the count plays then.
+  // Swap in the starting value, then let the row show. If the row is already on screen, as on tall monitors or when
+  // the browser restores a scroll position, the observer fires at once and the count plays then.
   render(0);
+  row.classList.add('is-ready');
 
   const io = new IntersectionObserver(
     (entries) => {

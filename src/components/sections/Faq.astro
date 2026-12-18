@@ -122,10 +122,6 @@ const topics = [...new Set(faq.map((item) => item.topic))] as FaqTopic[];
     transform: none;
   }
 
-  .ftab:focus-visible {
-    border-radius: var(--radius-1);
-  }
-
   .ftabs__bar {
     position: absolute;
     left: 0;
@@ -184,10 +180,6 @@ const topics = [...new Set(faq.map((item) => item.topic))] as FaqTopic[];
 
   .faq__item[open] > .faq__q::after {
     transform: translateY(2px) rotate(-135deg);
-  }
-
-  .faq__q:focus-visible {
-    border-radius: var(--radius-1);
   }
 
   .faq__item::details-content {

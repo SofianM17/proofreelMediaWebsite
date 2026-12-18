@@ -18,6 +18,22 @@
   );
 }
 
+/* Mesh drift canvas (src/scripts/gl/mesh.ts): fills its section behind the content. It stays invisible until it has
+   drawn a frame, so the orbs underneath show without WebGL, on phones, or if the GPU drops the context. */
+.mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--motion-ease);
+}
+
+.mesh.is-on {
+  opacity: 1;
+}
+
 /* Heading reveal (src/scripts/reveal.ts): a section heading rises from behind its own bottom edge, once, as it
    scrolls in. The script marks only headings that start below the fold, and only with JS and motion allowed, so
    without either nothing is ever hidden. The heading is the mask (overflow: clip, padded so italics and descenders
@@ -41,6 +57,16 @@
 
   .t-h2[data-reveal]:not(.is-in) > .reveal__in {
     transform: translateY(110%);
+  }
+}
+
+/* Count-up stats (src/scripts/count-up.ts): the server renders the final numbers for no-JS and reduced motion. With
+   JS and motion they stay hidden (space kept, no shift) until the script swaps in the starting value and marks the
+   row .is-ready, so they never show their final value, drop to 0 and count up again. If the script never runs,
+   Base.astro drops html.js once the page has loaded and the final numbers show. */
+@media (--motion-ok) {
+  :root.js [data-stats]:not(.is-ready) [data-count] {
+    visibility: hidden;
   }
 }
 
@@ -71,5 +97,12 @@
 @media (--phone) {
   .section {
     padding-inline: var(--space-5);
+  }
+
+  /* Two sections on the same background read as one space: the gap between them is one section pad, not two.
+     (Scripts sit between some sections in the markup.) */
+  .section:not(.section--raised) + .section:not(.section--raised),
+  .section:not(.section--raised) + script + .section:not(.section--raised) {
+    padding-top: 0;
   }
 }

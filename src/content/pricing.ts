@@ -29,7 +29,7 @@ export const plans: Plan[] = [
   {
     id: 'starter',
     name: 'Starter',
-    summary: '8 reels from a half-day shoot. Try it once, no commitment.',
+    summary: '8 reels from one half-day shoot. Pay once, no commitment.',
     reels: 8,
     perReel: 100,
     regularPerReel: 125,
@@ -38,7 +38,7 @@ export const plans: Plan[] = [
   {
     id: 'monthly',
     name: 'Monthly',
-    summary: '12 reels every month from a monthly half-day shoot. 3-month minimum, then month to month.',
+    summary: '12 new reels a month from one half-day shoot. 3-month minimum, then cancel any month.',
     reels: 12,
     perReel: 90,
     regularPerReel: 115,
@@ -57,12 +57,13 @@ export const plans: Plan[] = [
 
 /** What every plan includes. */
 export const included: string[] = [
+  'Scripts written for you',
   'Shoot at your place',
   'Animated captions',
-  'Music',
-  'Sound design',
+  'Music and sound design',
   'Colour grade',
-  'Vertical, ready to post',
+  'One free revision round per reel',
+  'Vertical 9:16, ready to post',
 ];
 
 export function plan(id: Plan['id']): Plan {

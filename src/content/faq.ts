@@ -2,7 +2,7 @@
  * FAQ: the page and the FAQPage schema both read this list, so they can never disagree.
  * Guardrails: we deliver, we do not post; never promise results or timelines for results.
  */
-import { founding, money, motionAddon, plan, total } from './pricing';
+import { founding, money, motionAddon, plan, regularTotal, total } from './pricing';
 import type { TextLink } from './types';
 
 export type FaqTopic = 'Pricing' | 'Process' | 'Delivery';
@@ -26,13 +26,13 @@ export const faq: FaqItem[] = [
   {
     topic: 'Pricing',
     question: 'How much do reels cost?',
-    answer: `Our first ${founding.spots} clients get founding rates: ${money(total(starter))} for ${starter.reels} reels with a half-day shoot, or ${money(total(monthly))} a month for ${monthly.reels} reels (${money(monthly.perReel)} a reel). After that, the regular rate is ${money(starter.regularPerReel ?? 0)} a reel (${money(monthly.regularPerReel ?? 0)} on Monthly). Motion graphics are ${money(motionAddon)} extra per reel. On a smaller budget, a 1-hour shoot with ${mini.reels} reels is ${money(total(mini))}.`,
+    answer: `Every price includes scripts, the shoot and the edit. Our first ${founding.spots} clients pay founding rates: ${money(total(starter))} for ${starter.reels} reels from a half-day shoot, or ${money(total(monthly))} a month for ${monthly.reels} reels (${money(monthly.perReel)} a reel). After that, ${starter.name} is ${money(regularTotal(starter) ?? 0)} and ${monthly.name} is ${money(regularTotal(monthly) ?? 0)} a month. Motion graphics are ${money(motionAddon)} extra per reel. On a smaller budget, ${mini.reels} reels from a 1-hour shoot is ${money(total(mini))}.`,
     link: { label: 'See pricing', href: '/#pricing' },
   },
   {
     topic: 'Pricing',
     question: 'How many reels do I get each month?',
-    answer: `On the Monthly plan, ${monthly.reels} reels from one half-day shoot. After the first three months you can pause or cancel any month.`,
+    answer: `On the Monthly plan, ${monthly.reels} reels from one half-day shoot. After the first three months, you can cancel any month.`,
   },
   {
     topic: 'Process',
@@ -43,7 +43,7 @@ export const faq: FaqItem[] = [
     topic: 'Process',
     question: 'Do you write the scripts?',
     answer:
-      'Yes. We plan and script every reel, and you approve each script before we shoot, so a shoot takes half a day, not a week.',
+      'Yes, every plan includes them. We write each script, you approve it, and only then do we shoot.',
   },
   {
     topic: 'Process',

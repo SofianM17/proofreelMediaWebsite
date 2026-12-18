@@ -1,6 +1,7 @@
 import { site } from './site';
 import { faq } from '../content/faq';
 import { priceRange } from '../content/pricing';
+import { reelSources, type CaseStudy, type Reel } from '../content/work';
 
 type JsonLd = Record<string, unknown>;
 
@@ -85,3 +86,22 @@ export function breadcrumbs(items: { name: string; path: string }[]): JsonLd {
 export function graph(nodes: JsonLd[]): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c');
 }
+
+/** VideoObject: one per reel on its case study page. */
+export function videoObject(cs: CaseStudy, reel: Reel, posterPath: string): JsonLd {
+  return {
+    '@type': 'VideoObject',
+    '@id': `${site.url}${cs.path}#reel-${reel.slug}`,
+    name: videoTitle(cs, reel),
+    description: videoDescription(cs, reel),
+    thumbnailUrl: `${site.url}${posterPath}`,
+    uploadDate: reel.delivered,
+    duration: `PT${reel.seconds}S`,
+    contentUrl: reelSources(cs, reel).h264,
+    publisher: { '@id': orgId },
+  };
+}
+
+export const videoTitle = (cs: CaseStudy, reel: Reel) => `${cs.brand}: ${reel.caption}`;
+export const videoDescription = (cs: CaseStudy, reel: Reel) =>
+  `${reel.caption} A talking-head reel for ${cs.brand}, shot and edited by ${site.name} with ${cs.agency}.`;

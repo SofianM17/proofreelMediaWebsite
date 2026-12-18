@@ -128,10 +128,6 @@ const { minimal = false, current } = Astro.props;
     color: var(--color-text-link);
   }
 
-  .nav__link:focus-visible {
-    border-radius: var(--radius-1);
-  }
-
   .nav__link[aria-current]::after {
     content: '';
     position: absolute;
@@ -258,10 +254,6 @@ const { minimal = false, current } = Astro.props;
     color: var(--color-text-body);
   }
 
-  .menu__toggle:focus-visible {
-    border-radius: var(--radius-1);
-  }
-
   .menu__toggle::-webkit-details-marker {
     display: none;
   }
@@ -310,7 +302,7 @@ const { minimal = false, current } = Astro.props;
     background-color: var(--color-surface-section);
     border: var(--border-hairline) solid var(--color-line-subtle);
     border-radius: var(--radius-3);
-    box-shadow: 0 24px 48px rgb(0 0 0 / 50%);
+    box-shadow: 0 24px 48px var(--color-shadow);
   }
 
   .menu__link {

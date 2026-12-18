@@ -1,0 +1,291 @@
+---
+/**
+ * A case study page: hero with facts, our role, the reels (poster tiles that open the same player as the landing,
+ * 4K on big screens; without JS each tile links straight to its video file), optional results and
+ * a call to action. Pages fill the title, role and made slots, and results when there are real ones.
+ */
+import { getImage } from 'astro:assets';
+import Base from './Base.astro';
+import Button from '../components/Button.astro';
+import ReelPlayer from '../components/ReelPlayer.astro';
+import ReelTile from '../components/ReelTile.astro';
+import { reelSources, type CaseStudy } from '../content/work';
+import { breadcrumbs, videoObject } from '../lib/schema';
+import { site } from '../lib/site';
+
+interface Props {
+  cs: CaseStudy;
+  title: string;
+  description: string;
+  facts: { label: string; value: string }[];
+}
+const { cs, title, description, facts } = Astro.props;
+// Even rows on wide screens: 4 reels sit in one row, 6 in two rows of 3 (never 5 and a lone one).
+const reelCols = cs.reels.length <= 4 ? cs.reels.length : cs.reels.length % 3 === 0 ? 3 : 4;
+
+// VideoObject for each reel, so they can show in Google's video results (posters are the build's resized WebPs).
+const videos = await Promise.all(
+  cs.reels.map(async (reel) =>
+    videoObject(cs, reel, (await getImage({ src: reel.poster, width: 720, format: 'webp' })).src),
+  ),
+);
+---
+<Base
+  title={title}
+  description={description}
+  ogType="article"
+  current="work"
+  footer="slim"
+  schema={[
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: 'Work', path: '/#work' },
+      { name: cs.brand, path: cs.path },
+    ]),
+    ...videos,
+  ]}
+>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol class="t-label crumbs__list" role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href="/#work">Work</a></li>
+      <li><span aria-current="page">{cs.brand}</span></li>
+    </ol>
+  </nav>
+
+  <section class="section cs-hero" aria-labelledby="cs-h">
+    <div class="orb cs-hero__glow" aria-hidden="true"></div>
+    <div class="section__inner cs-hero__inner">
+      <div class="cs-hero__head">
+        <p class="t-label">Selected work · {cs.brand}</p>
+        <h1 id="cs-h" class="t-h1"><slot name="title" /></h1>
+      </div>
+      <dl class="cs-facts">
+        {
+          facts.map((fact) => (
+            <div class="cs-facts__item">
+              <dt class="t-label">{fact.label}</dt>
+              <dd class="t-body">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section cs-role" aria-labelledby="role-h">
+    <div class="cs-role__grid">
+      <div class="cs-role__col">
+        <h2 id="role-h" class="t-h3 cs-role__h">Our role</h2>
+        <p class="t-body cs-role__text"><slot name="role" /></p>
+      </div>
+      <div class="cs-role__col">
+        <h2 class="t-h3 cs-role__h">What we made</h2>
+        <p class="t-body cs-role__text"><slot name="made" /></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--raised" aria-labelledby="reels-h">
+    <div class="section__inner cs-reels">
+      <h2 id="reels-h" class="t-h2">The <em>reels</em></h2>
+      <ul class="cs-reels__grid" role="list" style={`--reel-cols: ${reelCols}`}>
+        {
+          cs.reels.map((reel) => (
+            <li class="cs-reels__item" id={`reel-${reel.slug}`}>
+              <ReelTile cs={cs} reel={reel} href={reelSources(cs, reel).h264} sizes="(max-width: 767px) 45vw, 300px" frost={false} />
+            </li>
+          ))
+        }
+      </ul>
+      <ReelPlayer />
+    </div>
+  </section>
+
+  <slot name="results" />
+
+  <section class="section section--raised" aria-labelledby="cta-h">
+    <div class="cs-cta">
+      <h2 id="cta-h" class="t-h2">Want reels like these for <em>your</em> business?</h2>
+      <Button href={site.bookingUrl} size="lg">Book a call</Button>
+      <p class="t-small">A free 20-minute call to see if reels fit.</p>
+    </div>
+  </section>
+</Base>
+
+<!-- Results markup comes from the page's slot, so its classes are styled globally here. -->
+<style>
+  .crumbs {
+    max-width: calc(var(--layout-max) + 2 * var(--layout-gutter));
+    margin: 0 auto;
+    padding: 28px var(--layout-gutter) 0;
+  }
+
+  .crumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .crumbs__list li + li::before {
+    content: '›';
+    padding-inline: 0.5em;
+  }
+
+  .crumbs__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+  }
+
+  .cs-hero {
+    padding-block: 72px 96px;
+  }
+
+  .cs-hero__glow {
+    right: 4%;
+    top: -60px;
+    width: 720px;
+    height: 720px;
+    background-color: var(--color-glow-primary);
+  }
+
+  .cs-hero__inner {
+    gap: var(--space-10);
+  }
+
+  .cs-hero__head {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 900px;
+  }
+
+  .cs-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    border-block: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  .cs-facts__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 22px var(--space-5) 22px 0;
+  }
+
+  .cs-role {
+    padding-block-start: 0;
+  }
+
+  .cs-role__grid {
+    max-width: var(--layout-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: var(--space-12);
+  }
+
+  .cs-role__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .cs-role__h {
+    color: var(--color-accent-rec);
+  }
+
+  /* Short facts under a label: Body, not Lead, with Lead's colour and wrapping kept. */
+  .cs-role__text {
+    max-width: 36em;
+    color: var(--color-text-body);
+    text-wrap: pretty;
+  }
+
+  .cs-reels,
+  :global(.cs-results) {
+    gap: var(--space-10);
+  }
+
+  /* The landing's tiles link here by these ids; keep the reel clear of the sticky header. */
+  .cs-reels__item {
+    scroll-margin-top: 120px;
+  }
+
+  .cs-reels__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.cs-results__grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: var(--space-6) var(--space-12);
+    align-items: start;
+  }
+
+  :global(.cs-result) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 22px;
+    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
+  }
+
+  :global(.cs-result__value) {
+    color: var(--color-accent-rec);
+  }
+
+  :global(.cs-results__note) {
+    padding-top: 22px;
+    color: var(--color-text-muted);
+  }
+
+  .cs-cta {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  @media (--desktop-up) {
+    /* Centred in the section, and a short last row is centred under the full ones. */
+    .cs-reels__grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: calc(var(--reel-cols) * 320px);
+      margin-inline: auto;
+    }
+
+    .cs-reels__item {
+      flex: 0 0 calc((100% - (var(--reel-cols) - 1) * var(--space-5)) / var(--reel-cols));
+    }
+  }
+
+  @media (--phone) {
+    .crumbs {
+      padding-inline: var(--space-5);
+    }
+
+    .cs-hero {
+      padding-block: var(--space-10) 72px;
+    }
+
+    .cs-reels__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+  }
+</style>

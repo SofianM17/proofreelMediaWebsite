@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/sections/Hero.astro';
+import Stats from '../components/sections/Stats.astro';
 import Work from '../components/sections/Work.astro';
 import WhoWeWorkWith from '../components/sections/WhoWeWorkWith.astro';
 import Services from '../components/sections/Services.astro';
@@ -12,6 +13,7 @@ import { faqPage, localBusiness } from '../lib/schema';
 ---
 <Base schema={[localBusiness(), faqPage()]}>
   <Hero />
+  <Stats />
   <Work />
   <WhoWeWorkWith />
   <Services />

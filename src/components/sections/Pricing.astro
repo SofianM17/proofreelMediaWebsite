@@ -6,13 +6,15 @@
  * live region reads out the new prices. On phones the plans are a native scroll-snap row with position dots.
  */
 import Button from '../Button.astro';
-import { founding, included, money, motionAddon, plan, regularTotal, total, type Plan } from '../../content/pricing';
+import { founding, included, money, motionAddon, plan, plans, regularTotal, total, type Plan } from '../../content/pricing';
 import { baseline } from '../../content/work';
 import { site } from '../../lib/site';
 
 const starter = plan('starter');
 const monthly = plan('monthly');
 const mini = plan('mini');
+/** The lowest founding rate a reel, for the headline. */
+const fromPerReel = Math.min(...plans.filter((p) => p.regularPerReel !== undefined).map((p) => p.perReel));
 
 /** A plan with the motion graphics add-on on every reel. */
 const withMotion = (p: Plan): Plan => ({
@@ -21,7 +23,7 @@ const withMotion = (p: Plan): Plan => ({
   regularPerReel: p.regularPerReel === undefined ? undefined : p.regularPerReel + motionAddon,
 });
 const per = (p: Plan) => money(p.perReel);
-const perTail = (p: Plan) => (p.billing === 'monthly' ? ' a reel' : ' a reel · one-off');
+const perTail = (p: Plan) => (p.billing === 'monthly' ? ' a reel' : ' a reel · paid once');
 
 const mgOn = `Plan prices now include motion graphics: ${starter.name} ${money(total(withMotion(starter)))}, ${
   monthly.name
@@ -34,23 +36,24 @@ const mgOff = 'Plan prices are shown without motion graphics.';
     <div class="pricing__copy">
       <p class="t-label">Pricing</p>
       <h2 id="pricing-h" class="t-h2">
-        {money(starter.perReel)} a reel for our first <em>{founding.spotsWord}</em> clients.
+        Scripts, shoot and edit, from <em>{money(fromPerReel)}</em> a reel.
       </h2>
       <p class="t-lead pricing__muted">
-        The shoot is included. Start with {starter.reels} reels, or go monthly for an even better rate. After the {
-          founding.spotsWord
-        } founding spots fill, regular rates are {money(starter.regularPerReel ?? 0)} a reel, or {
-          money(monthly.regularPerReel ?? 0)
-        } on Monthly.
+        One price covers everything: we write the scripts, film at your place, and edit every reel ready to post. Start
+        with {starter.reels} reels, or go monthly for {monthly.reels} a month at our lowest rate.
       </p>
       <p class="t-label pricing__badge">
         <span class="pricing__badge-dot" aria-hidden="true">●</span> Founding rate · first {founding.spots} clients
       </p>
       <p class="t-small">
-        Founding rates are locked in for your first {founding.lockMonths} months. Need more reels? Ask about a full-day shoot.
+        Founding rates hold for your first {founding.lockMonths} months. After the {founding.spotsWord} spots fill, {
+          starter.name
+        } is {money(regularTotal(starter) ?? 0)} and {monthly.name} is {money(regularTotal(monthly) ?? 0)} a month. Need more
+        than {monthly.reels} reels? Ask about a full-day shoot.
       </p>
       <div class="pricing__cta">
-        <Button href={site.bookingUrl}>Book a call</Button>
+        <Button href={site.bookingUrl}>Book a free call</Button>
+        <p class="t-small pricing__muted">20 minutes. Nothing to prepare.</p>
       </div>
     </div>
 
@@ -121,13 +124,13 @@ const mgOff = 'Plan prices are shown without motion graphics.';
             Add motion graphics <span class="t-label panel__addon-price">+{money(motionAddon)} a reel</span>
           </p>
           <p class="t-small">
-            Animated charts, maps, screens and diagrams built around your brand, like our <a href="#work"
+            Animated charts, maps, screens and diagrams in your brand's look, like our <a href="#work"
               >{baseline.brand} reels</a
-            >.<span data-mg-static> Plan prices above don't include it.</span>
+            >.<span data-mg-static> Not included in the prices above.</span>
           </p>
           <p class="t-small mg-note" aria-hidden="true" hidden data-mg-note>
             <span class="mg-note__off">Prices shown without motion graphics.</span>
-            <span class="mg-note__on">Prices now include motion graphics.</span>
+            <span class="mg-note__on">Prices include motion graphics.</span>
           </p>
         </div>
         <button type="button" role="switch" aria-checked="false" aria-labelledby="mg-label" class="mg-sw" hidden data-mg-switch>
@@ -137,7 +140,7 @@ const mgOff = 'Plan prices are shown without motion graphics.';
       </div>
 
       <p class="panel__foot t-body">
-        <span><span class="panel__foot-strong">Smaller budget?</span> Try a 1-hour shoot with {mini.reels} reels.</span>
+        <span><span class="panel__foot-strong">Smaller budget?</span> {mini.reels} reels from a 1-hour shoot, scripts included.</span>
         <span class="t-label panel__foot-price">
           <span class="px px--end">
             <span class="px__off">{money(total(mini))}</span>
@@ -147,8 +150,8 @@ const mgOff = 'Plan prices are shown without motion graphics.';
       </p>
 
       <div class="panel__cta">
-        <Button href={site.bookingUrl}>Book a call</Button>
-        <p class="t-small">A free 20-minute call.</p>
+        <Button href={site.bookingUrl}>Book a free call</Button>
+        <p class="t-small">20 minutes. Nothing to prepare.</p>
       </div>
     </div>
   </div>
@@ -205,8 +208,15 @@ const mgOff = 'Plan prices are shown without motion graphics.';
     color: var(--color-accent-rec);
   }
 
+  /* The note sits centred under the button: the column is only as wide as its widest child. */
   .pricing__cta {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
     padding-top: 6px;
+    text-align: center;
   }
 
   /* The price panel */
@@ -490,6 +500,12 @@ const mgOff = 'Plan prices are shown without motion graphics.';
   }
 
   @media (--phone) {
+    /* Keeps the founding badge on one line on common phones, and evenly split where it can't fit. */
+    .pricing__badge {
+      padding-inline: var(--space-3);
+      text-wrap: balance;
+    }
+
     .pricing__inner {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-10);

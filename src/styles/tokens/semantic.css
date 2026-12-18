@@ -8,7 +8,11 @@
   --color-surface-section: var(--color-charcoal);
   --color-surface-raised: var(--color-charcoal-raised);
   --color-surface-header: color-mix(in srgb, var(--color-near-black) 96%, transparent);
+
+  /* Behind the reel player: near-black, so the page doesn't compete with the video */
+  --color-surface-scrim-strong: color-mix(in srgb, var(--color-black) 90%, transparent);
   --color-surface-scrim: color-mix(in srgb, var(--color-near-black) 60%, transparent);
+  --color-surface-fade: color-mix(in srgb, var(--color-near-black) 85%, transparent);
   --color-surface-icon: color-mix(in srgb, var(--color-bone) 3%, transparent);
 
   /* Glows (decorative light behind sections, matched to the canvas) */
@@ -23,6 +27,11 @@
   --color-glow-warm-side: color-mix(in srgb, var(--color-blush) 6.5%, transparent);
   --color-glow-warm-faint: color-mix(in srgb, var(--color-blush) 2.5%, transparent);
   --color-shadow-rec: color-mix(in srgb, var(--color-record-red) 35%, transparent);
+
+  /* Black drop shadows, by strength: soft (stacked cards), base (menus, contact shadows), deep (the hero mark). */
+  --color-shadow-soft: color-mix(in srgb, var(--color-black) 35%, transparent);
+  --color-shadow: color-mix(in srgb, var(--color-black) 50%, transparent);
+  --color-shadow-deep: color-mix(in srgb, var(--color-black) 60%, transparent);
 
   /* Highlighted plan (Monthly) */
   --color-plan-best-from: color-mix(in srgb, var(--color-cornflower) 12%, transparent);
@@ -43,11 +52,6 @@
   --color-step-shade: var(--color-black);
   --gradient-step-progress: var(--gradient-steps);
 
-  /* Reel poster stand-ins until the real WebP posters land */
-  --color-poster-1: var(--color-record-red);
-  --color-poster-2: var(--color-cornflower);
-  --color-poster-3: var(--color-blush);
-  --color-poster-4: var(--color-graphite);
 
   /* Text */
   --color-text-heading: var(--color-bone);
@@ -98,12 +102,21 @@
   --type-body-leading: 1.55;
   --type-small-size: 14px;
   --type-small-leading: 1.5;
+
+  /* Reel poster captions scale with the tile (container units), from small phone tiles to desktop. */
+  --type-reel-cap-size: clamp(14px, 8cqi, 22px);
+  --type-reel-cap-leading: 1.3;
   --type-label-size: 12px;
   --type-label-leading: 1.4;
   --type-action-size: 12px;
   --type-action-leading: 1.45;
   --type-number-size: 64px;
   --type-number-leading: 0.9;
+
+  /* Work section case rows: the brand name, and the smaller numbers beside it (shoot day, reels, 5x). */
+  --type-case-size: clamp(30px, 3.2vw, 44px);
+  --type-fact-size: 32px;
+  --type-fraction-scale: 0.62em;
 
   /* Services D1 (motion view only): the pinned H2 sits in a narrow column, and the step counter is a large Number. */
   --type-h2-pinned-size: clamp(32px, 3.6vw, 52px);
@@ -127,6 +140,7 @@
   --layout-max: 1240px;
   --layout-gutter: clamp(20px, 4vw, 32px);
   --layout-section-pad: clamp(72px, 10vw, 120px);
+  --layout-band-pad: clamp(40px, 5vw, 64px); /* a thin band, like the studio numbers */
   --layout-header-height: 81px;
   --layout-header-height-phone: 69px;
   --layout-measure: 65ch;
@@ -140,6 +154,7 @@
   --z-behind: -1;
   --z-base: 0;
   --z-raised: 1;
+  --z-raised-front: 2;
   --z-header: 50;
   --z-overlay: 100;
   --z-skip: 200;
@@ -148,6 +163,8 @@
   --motion-fast: var(--duration-fast);
   --motion-base: var(--duration-base);
   --motion-slow: var(--duration-slow);
+  --motion-crossfade: var(--duration-crossfade);
+  --motion-fade-out: var(--duration-fade-out);
   --motion-ease: var(--ease-standard);
   --motion-ease-in-out: var(--ease-in-out);
   --motion-ease-drop: var(--ease-drop);
@@ -175,6 +192,7 @@
     --duration-hop: 0.01ms;
     --duration-drop: 0.01ms;
     --duration-crossfade: 0.01ms;
+    --duration-fade-out: 0.01ms;
     --motion-swap: 0.01ms;
     --motion-reveal: 0.01ms;
     --motion-roll: 0.01ms;

@@ -19,6 +19,7 @@ const first = phrases[0]!;
 <section id="top" class="hero" aria-labelledby="hero-h">
   <div class="orb hero__glow hero__glow--rec" aria-hidden="true"></div>
   <div class="orb hero__glow hero__glow--blue" aria-hidden="true"></div>
+  <canvas class="mesh" data-mesh="hero" aria-hidden="true"></canvas>
   <div class="hero__inner">
     <div class="hero__copy">
       <p class="t-label">Social media reels · Calgary</p>
@@ -55,7 +56,10 @@ const first = phrases[0]!;
 
 <script>
   import { initHero } from '../../scripts/hero';
+  import { initMeshes, initPlayMark } from '../../scripts/meshes';
   initHero();
+  initMeshes();
+  initPlayMark();
 </script>
 
 <style>
@@ -157,10 +161,34 @@ const first = phrases[0]!;
     justify-content: center;
   }
 
+  @media (--tablet-up) {
+    /* The copy never narrows past its widest headline line, so when the mark's column no longer fits beside it the
+       row wraps instead of the headline sliding under the mark. */
+    .hero__copy {
+      min-width: min-content;
+    }
+
+    /* The mark's box is its whole 3D canvas. Stacked (under 1100px) it gets the full 420px; beside the copy it
+       grows from 280px at 1100px to 420px at 1250px, so it always fits the space left of the gutter. */
+    .hero__mark {
+      --mark-w: 420px;
+
+      flex: 1 1 var(--mark-w);
+    }
+  }
+
+  @media (--desktop-up) {
+    .hero__mark {
+      --mark-w: clamp(280px, 100vw - 830px, 420px);
+    }
+  }
+
   @media (--phone) {
     .hero {
+      /* Copy sits a set distance under the header on every phone, rather than drifting down on tall ones. */
+      justify-content: flex-start;
       min-height: calc(min(100svh, 844px) - var(--layout-header-height-phone));
-      padding: var(--space-10) var(--space-5);
+      padding: var(--space-8) var(--space-5) var(--space-10);
     }
 
     .hero__glow--rec {

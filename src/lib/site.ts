@@ -17,4 +17,6 @@ export const site = {
   defaultDescription:
     'ProofReel Media plans, scripts, shoots and edits short social media reels for Calgary businesses that sell on trust, not volume.',
   defaultOgImage: '/og/default.png',
+  /** Public address of the R2 bucket that serves the reel MP4s. Not final until the bucket's domain is connected. */
+  mediaUrl: 'https://media.proofreelmedia.ca',
 } as const;

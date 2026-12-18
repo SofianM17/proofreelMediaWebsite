@@ -1,10 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Button from '../../components/Button.astro';
-import ReelTile from '../../components/ReelTile.astro';
-import { baseline, reels } from '../../content/work';
-import { breadcrumbs } from '../../lib/schema';
-import { site } from '../../lib/site';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { baseline } from '../../content/work';
 
 const facts = [
   { label: 'Brand', value: baseline.brand },
@@ -13,82 +9,21 @@ const facts = [
   { label: 'Work', value: `Shooting and editing, ${baseline.reelCount} reels` },
 ];
 ---
-<Base
+<CaseStudy
+  cs={baseline}
   title="Baseline Energy Reels Case Study"
   description={`How ProofReel shot and edited ${baseline.reelCount} talking-head reels for Baseline Energy, an Alberta energy advisory, working with Digital Hive Solutions.`}
-  ogType="article"
-  current="work"
-  footer="slim"
-  schema={[
-    breadcrumbs([
-      { name: 'Home', path: '/' },
-      { name: 'Work', path: '/#work' },
-      { name: baseline.brand, path: baseline.caseStudyPath },
-    ]),
-  ]}
+  facts={facts}
 >
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <ol class="t-label crumbs__list" role="list">
-      <li><a href="/">Home</a></li>
-      <li><a href="/#work">Work</a></li>
-      <li><span aria-current="page">{baseline.brand}</span></li>
-    </ol>
-  </nav>
-
-  <section class="section cs-hero" aria-labelledby="cs-h">
-    <div class="orb cs-hero__glow" aria-hidden="true"></div>
-    <div class="section__inner cs-hero__inner">
-      <div class="cs-hero__head">
-        <p class="t-label">Selected work · {baseline.brand}</p>
-        <h1 id="cs-h" class="t-h1">Explaining energy bills in <em>30 seconds</em>.</h1>
-      </div>
-      <dl class="cs-facts">
-        {
-          facts.map((fact) => (
-            <div class="cs-facts__item">
-              <dt class="t-label">{fact.label}</dt>
-              <dd class="t-body">{fact.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
-
-  <section class="section cs-role" aria-labelledby="role-h">
-    <div class="cs-role__grid">
-      <div class="cs-role__col">
-        <h2 id="role-h" class="t-h3 cs-role__h">Our role</h2>
-        <p class="t-lead">
-          {baseline.agency}, {baseline.brand}'s marketing agency, brought ProofReel in to shoot and edit Baseline's reels.
-          Digital Hive led the strategy and scripts.
-        </p>
-      </div>
-      <div class="cs-role__col">
-        <h2 class="t-h3 cs-role__h">What we made</h2>
-        <p class="t-lead">
-          {baseline.reelCount} talking-head reels: shot on location, then edited with captions and Baseline's own look.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--raised" aria-labelledby="reels-h">
-    <div class="section__inner cs-reels">
-      <h2 id="reels-h" class="t-h2">The <em>reels</em></h2>
-      <ul class="cs-reels__grid" role="list">
-        {
-          reels.map((reel, i) => (
-            <li>
-              <ReelTile reel={reel} index={i} />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="res-h">
+  <Fragment slot="title">Explaining energy bills in <em>30 seconds</em>.</Fragment>
+  <Fragment slot="role">
+    {baseline.agency}, {baseline.brand}'s marketing agency, brought ProofReel in to shoot and edit Baseline's reels.
+    Digital Hive led the strategy and scripts.
+  </Fragment>
+  <Fragment slot="made">
+    {baseline.reelCount} talking-head reels: shot on location, then edited with captions and Baseline's own look.
+  </Fragment>
+  <section slot="results" class="section" aria-labelledby="res-h">
     <div class="section__inner cs-results">
       <h2 id="res-h" class="t-h2">The <em>results</em></h2>
       <div class="cs-results__grid">
@@ -103,159 +38,4 @@ const facts = [
     </div>
   </section>
 
-  <section class="section section--raised" aria-labelledby="cta-h">
-    <div class="cs-cta">
-      <h2 id="cta-h" class="t-h2">Want reels like these for <em>your</em> business?</h2>
-      <Button href={site.bookingUrl} size="lg">Book a call</Button>
-      <p class="t-small">A free 20-minute call to see if reels fit.</p>
-    </div>
-  </section>
-</Base>
-
-<style>
-  .crumbs {
-    max-width: calc(var(--layout-max) + 2 * var(--layout-gutter));
-    margin: 0 auto;
-    padding: 28px var(--layout-gutter) 0;
-  }
-
-  .crumbs__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .crumbs__list li + li::before {
-    content: '›';
-    padding-inline: 0.5em;
-  }
-
-  .crumbs__list a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
-  }
-
-  .cs-hero {
-    padding-block: 72px 96px;
-  }
-
-  .cs-hero__glow {
-    right: 4%;
-    top: -60px;
-    width: 720px;
-    height: 720px;
-    background-color: var(--color-glow-primary);
-  }
-
-  .cs-hero__inner {
-    gap: var(--space-10);
-  }
-
-  .cs-hero__head {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    max-width: 900px;
-  }
-
-  .cs-facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    border-block: var(--border-hairline) solid var(--color-line-subtle);
-  }
-
-  .cs-facts__item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: 22px var(--space-5) 22px 0;
-  }
-
-  .cs-role {
-    padding-block-start: 0;
-  }
-
-  .cs-role__grid {
-    max-width: var(--layout-max);
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-    gap: var(--space-12);
-  }
-
-  .cs-role__col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .cs-role__h {
-    color: var(--color-accent-rec);
-  }
-
-  .cs-reels,
-  .cs-results {
-    gap: var(--space-10);
-  }
-
-  .cs-reels__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--space-5);
-    padding: 0;
-    list-style: none;
-  }
-
-  .cs-results__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: var(--space-6) var(--space-12);
-    align-items: start;
-  }
-
-  .cs-result {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 22px;
-    border-block-start: var(--border-hairline) solid var(--color-line-subtle);
-  }
-
-  .cs-result__value {
-    color: var(--color-accent-rec);
-  }
-
-  .cs-results__note {
-    padding-top: 22px;
-    color: var(--color-text-muted);
-  }
-
-  .cs-cta {
-    max-width: 900px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-6);
-    text-align: center;
-  }
-
-  @media (--phone) {
-    .crumbs {
-      padding-inline: var(--space-5);
-    }
-
-    .cs-hero {
-      padding-block: var(--space-10) 72px;
-    }
-
-    .cs-reels__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-4);
-    }
-  }
-</style>
+</CaseStudy>

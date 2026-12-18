@@ -32,7 +32,7 @@ test('FAQ page content and schema match', async ({ page }) => {
 });
 
 test('no placeholder brackets or "coming soon" in visible copy', async ({ page }) => {
-  for (const route of ['/', '/work/baseline-energy/', '/404']) {
+  for (const route of ['/', '/work/baseline-energy/', '/work/lucid-strategic-intelligence/', '/404']) {
     await page.goto(route);
     const text = await page.locator('body').innerText();
     expect(text, route).not.toMatch(/\[[^\]]*\]|coming soon/i);
@@ -40,10 +40,19 @@ test('no placeholder brackets or "coming soon" in visible copy', async ({ page }
 });
 
 test('Baseline credit stays honest', async ({ page }) => {
+  // The case study pages credit Digital Hive as the agency behind both (the landing rows don't repeat it).
+  for (const path of ['/work/baseline-energy/', '/work/lucid-strategic-intelligence/']) {
+    await page.goto(path);
+    await expect(page.locator('main'), path).toContainText('Digital Hive Solutions');
+  }
   await page.goto('/');
-  await expect(page.locator('#work')).toContainText('Shot and edited with Digital Hive Solutions');
-  const text = (await page.locator('body').innerText()).toLowerCase();
-  expect(text).not.toMatch(/\bleads?\b/);
+  // The studio-wide "100+ leads generated" sits in its own band above; no lead claim may sit with the case studies.
+  const work = (await page.locator('#work').innerText()).toLowerCase();
+  expect(work).not.toMatch(/\bleads?\b/);
+  for (const path of ['/work/baseline-energy/', '/work/lucid-strategic-intelligence/']) {
+    await page.goto(path);
+    expect((await page.locator('main').innerText()).toLowerCase(), path).not.toMatch(/\bleads?\b/);
+  }
 });
 
 test('case study has one H1, breadcrumbs and links home', async ({ page }) => {
@@ -61,4 +70,18 @@ test('phone menu opens without JS', async ({ page, isMobile }) => {
   await page.goto('/');
   await page.getByLabel('Menu').click();
   await expect(page.locator('.menu__panel').getByRole('link', { name: 'Pricing' })).toBeVisible();
+});
+
+test('Lucid case study: honest credit, every reel, no results claims', async ({ page }) => {
+  await page.goto('/work/lucid-strategic-intelligence/');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('main')).toContainText('Digital Hive Solutions');
+  await expect(page.locator('.cs-reels a[data-reel-sources]')).toHaveCount(6);
+  await expect(page.locator('#res-h')).toHaveCount(0);
+  // The brand's own name contains "Strategic"; take it out before checking for claims.
+  const text = (await page.locator('main').innerText()).toLowerCase().replaceAll('lucid strategic intelligence', '');
+  expect(text).not.toMatch(/\bleads?\b|\bscript|\bstrateg|results?\b/);
+  const raw = await page.locator('script[type="application/ld+json"]').textContent();
+  const types = (JSON.parse(raw ?? '{}')['@graph'] as { '@type': string }[]).map((n) => n['@type']);
+  expect(types.filter((t) => t === 'VideoObject')).toHaveLength(6);
 });

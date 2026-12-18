@@ -6,7 +6,7 @@ import { aboutBody, founderFacts } from '../../content/about';
     <div class="about__copy">
       <p class="t-label">About</p>
       <h2 id="about-h" class="t-h2">A Calgary studio for <em>short-form</em> video.</h2>
-      <p class="t-lead about__body">{aboutBody}</p>
+      <p class="t-body about__body">{aboutBody}</p>
     </div>
     <dl class="about__facts">
       {
@@ -39,8 +39,11 @@ import { aboutBody, founderFacts } from '../../content/about';
     gap: 22px;
   }
 
+  /* Running text in the Body role (Lead is for short intros under a heading). */
   .about__body {
-    max-width: 34em;
+    max-width: 36em;
+    color: var(--color-text-body);
+    text-wrap: pretty;
   }
 
   .about__facts {
