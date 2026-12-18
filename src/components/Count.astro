@@ -1,0 +1,15 @@
+---
+/**
+ * A stat that counts up from `from` to its value (5x counts from 1). The server renders the final value, which no-JS
+ * and reduced motion keep; with motion, CSS draws the moving number (src/styles/layout.css) and
+ * src/scripts/count-up.ts starts it when the row scrolls into view. Screen readers get the sr-only text beside it.
+ */
+interface Props {
+  value: string;
+  from?: number;
+}
+const { value, from = 0 } = Astro.props;
+const to = parseInt(value, 10);
+const suffix = value.slice(String(to).length);
+---
+<span aria-hidden="true" data-count style={`--from: ${from}; --to: ${to}`}><span class="count__n">{to}</span>{suffix}</span>

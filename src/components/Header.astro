@@ -39,14 +39,14 @@ const { minimal = false, current } = Astro.props;
           <Button href={site.bookingUrl} size="sm" class="nav__cta">
             Book a call
           </Button>
-          <details class="menu">
-            <summary class="menu__toggle" aria-label="Menu">
+          <div class="menu">
+            <button type="button" class="menu__toggle" aria-label="Menu" popovertarget="menu-panel">
               <span class="menu__bars" aria-hidden="true">
                 <i />
                 <i />
               </span>
-            </summary>
-            <ul class="menu__panel" role="list">
+            </button>
+            <ul class="menu__panel" id="menu-panel" popover role="list">
               {navItems.map((item) => (
                 <li>
                   <a
@@ -59,7 +59,7 @@ const { minimal = false, current } = Astro.props;
                 </li>
               ))}
             </ul>
-          </details>
+          </div>
         </nav>
       )
     }
@@ -137,12 +137,19 @@ const { minimal = false, current } = Astro.props;
     background-color: var(--color-accent-primary);
   }
 
-  /* The "hop" dot: a red record light that follows hover and focus across the nav (src/scripts/nav.ts). */
+  /* The "hop" dot: a red record light that follows hover and focus across the nav (src/scripts/nav.ts). It sits on
+     the element marked .ndot-at (CSS anchor positioning): centred 6px below a link's top, or on the button's own dot
+     (its 26px padding, less half the dot). */
+  .nav :global(.ndot-at) {
+    anchor-name: --ndot;
+  }
+
   .ndot {
     position: absolute;
+    position-anchor: --ndot;
     z-index: var(--z-raised);
-    left: 0;
-    top: 0;
+    left: anchor(center);
+    top: calc(anchor(top) + 6px);
     width: 6px;
     height: 6px;
     margin-left: -3px;
@@ -163,10 +170,16 @@ const { minimal = false, current } = Astro.props;
     opacity: 1;
   }
 
+  .nav[data-dot='cta'] .ndot {
+    left: calc(anchor(left) + 19.5px);
+    top: calc(anchor(center) - 3px);
+  }
+
   .ndot.is-moving {
     transition:
       opacity var(--motion-base) var(--motion-ease),
-      transform var(--motion-hop) var(--motion-ease);
+      left var(--motion-hop) var(--motion-ease),
+      top var(--motion-hop) var(--motion-ease);
   }
 
   .ndot.is-entering b {
@@ -220,13 +233,11 @@ const { minimal = false, current } = Astro.props;
     justify-content: center;
     min-width: var(--tap-target);
     min-height: var(--tap-target);
-    list-style: none;
+    padding: 0;
+    border: 0;
+    background: none;
     cursor: pointer;
     color: var(--color-text-body);
-  }
-
-  .menu__toggle::-webkit-details-marker {
-    display: none;
   }
 
   .menu__bars {
@@ -244,15 +255,16 @@ const { minimal = false, current } = Astro.props;
     transition: transform var(--motion-base) var(--motion-ease);
   }
 
-  .menu[open] .menu__bars i:first-child {
+  .menu:has(:popover-open) .menu__bars i:first-child {
     transform: translateY(3px) rotate(45deg);
   }
 
-  .menu[open] .menu__bars i:last-child {
+  .menu:has(:popover-open) .menu__bars i:last-child {
     transform: translateY(-3px) rotate(-45deg);
   }
 
-  .menu[open]::before {
+  /* The scrim leaves the header uncovered, so it is the wrapper's own layer rather than the popover's ::backdrop. */
+  .menu:has(:popover-open)::before {
     content: '';
     position: fixed;
     inset: var(--layout-header-height) 0 0;
@@ -260,12 +272,12 @@ const { minimal = false, current } = Astro.props;
     background-color: var(--color-surface-scrim);
   }
 
+  /* A popover: the browser opens it in the top layer and closes it on Esc or a tap outside, returning focus to the
+     toggle. It sits just under the sticky header, lined up with the page gutter. */
   .menu__panel {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 14px);
+    position: fixed;
+    inset: calc(var(--layout-header-height) + 1px) var(--space-4) auto auto;
     width: min(320px, calc(100vw - 32px));
-    display: flex;
     flex-direction: column;
     margin: 0;
     padding: var(--space-2);
@@ -274,6 +286,10 @@ const { minimal = false, current } = Astro.props;
     border: var(--border-hairline) solid var(--color-line-subtle);
     border-radius: var(--radius-3);
     box-shadow: 0 24px 48px var(--color-shadow);
+  }
+
+  .menu__panel:popover-open {
+    display: flex;
   }
 
   .menu__link {

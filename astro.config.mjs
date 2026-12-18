@@ -12,6 +12,12 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   compressHTML: true,
+  vite: {
+    build: {
+      // Keep every font a file of its own (cached once for every page), never a base64 copy inside each page's CSS.
+      assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+    },
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),
