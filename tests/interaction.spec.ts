@@ -31,14 +31,14 @@ test('FAQ tabs filter by topic and follow the ARIA tabs pattern', async ({ page 
   await expect(tabs).toHaveCount(3);
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   const panel = page.getByRole('tabpanel');
-  await expect(panel.locator('details:visible')).toHaveCount(2);
+  await expect(panel.locator('details:visible')).toHaveCount(3);
   await axe(page, 'FAQ Pricing tab');
 
   await tabs.first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(tabs.nth(1)).toBeFocused();
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(panel.locator('details:visible')).toHaveCount(4);
+  await expect(panel.locator('details:visible')).toHaveCount(6);
   await expect(panel).toHaveAttribute('aria-labelledby', 'faq-tab-1');
   await axe(page, 'FAQ Process tab');
 
