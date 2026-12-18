@@ -11,13 +11,15 @@
  *   take the site's focus ring and hover like everything else. Space or K plays and pauses; clicking the video too.
  * - Only the reel on screen can be reached with Tab (the others are inert), so Tab goes: its controls, the up and
  *   down buttons, Close. Each move is announced ("Reel 2 of 4: caption").
- * - Only the reel on screen plays, and only it and its neighbours get a video source, so the feed downloads one
- *   reel at a time. Reels further away drop theirs, and closing drops them all.
+ * - Only the reel on screen plays. It and the reels just above and below it get a video source with preload="auto",
+ *   so the browser buffers the next and previous reel while this one plays and a swipe starts at once. Reels
+ *   further away drop theirs, and closing drops them all. With Save-Data the neighbours fetch only their metadata.
+ *   (Not every reel of the case up front: at 4 to 7 MB a reel, a six-reel case would be ~35 MB of phone data.)
  * - Close, Esc, or a click on the background around the reel closes the feed.
  * Playback only ever starts from a press: nothing autoplays, with or without reduced motion.
  */
 import { clock, counter } from '../lib/format';
-import { breakpoints } from '../styles/tokens/breakpoints';
+import { breakpoints, saveData } from '../styles/tokens/breakpoints';
 
 interface ReelSource {
   src: string;
@@ -228,13 +230,18 @@ export function initPlayer(): void {
     for (const r of reels) io.observe(r.slide);
   };
 
-  const load = (i: number) => {
+  // The template's preload="none" keeps a reel silent until it comes near the screen; here it is raised so the
+  // browser actually starts buffering (setting src alone fetches nothing while preload is "none").
+  const load = (i: number, preload: 'auto' | 'metadata' = 'auto') => {
     const r = reels[i];
-    if (r && !r.video.getAttribute('src')) r.video.src = r.src;
+    if (!r) return;
+    r.video.preload = preload;
+    if (!r.video.getAttribute('src')) r.video.src = r.src;
   };
   const unload = (v: HTMLVideoElement) => {
     if (!v.getAttribute('src')) return;
     v.pause();
+    v.preload = 'none';
     v.removeAttribute('src');
     v.load();
   };
@@ -253,7 +260,9 @@ export function initPlayer(): void {
       else r.video.pause();
     });
     load(i);
-    load(i + 1);
+    const near = saveData() ? 'metadata' : 'auto';
+    load(i + 1, near);
+    load(i - 1, near);
     const r = reels[i];
     if (hadFocus) r.play.focus({ preventScroll: true });
     if (byUser) toggle(r.video);

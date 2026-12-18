@@ -347,10 +347,31 @@
       display: none;
     }
 
+    /* The top bar sits over the video here, so a shade like the controls' one at the foot keeps it readable on a
+       bright frame. It lets taps through to the reel. */
+    .player::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+      height: calc(112px + env(safe-area-inset-top));
+      background-image: linear-gradient(var(--color-surface-fade), transparent);
+      pointer-events: none;
+    }
+
+    /* Counter at the left edge, Close at the right: the full width apart, on one line, centred on each other. */
+    .player__count,
+    .player__close {
+      z-index: 2;
+      top: max(16px, env(safe-area-inset-top));
+    }
+
     .player__count {
-      top: 30px;
-      left: auto;
-      right: 120px;
+      left: var(--space-4);
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--color-text-heading);
     }
 
     .player__close {
