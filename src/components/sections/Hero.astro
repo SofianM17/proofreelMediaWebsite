@@ -5,7 +5,7 @@ import { site } from '../../lib/site';
 
 /**
  * The H1's rolling phrase. The first pair is the real headline: it is what screen readers, search engines and the
- * no-JS and reduced-motion views get. With motion allowed, src/scripts/hero.ts rolls through the others once and
+ * no-JS and reduced-motion views get. With motion allowed, CSS rolls through the others once, 2.8 s apart, and
  * stops back on the first (WCAG 2.2.2: under 5 seconds of motion per change, and it ends on its own).
  */
 const phrases = [
@@ -28,13 +28,13 @@ const first = phrases[0]!;
         <span class="hero__lines" aria-hidden="true">
           <span>Short videos</span>
           <span
-            >that turn <span class="roll" data-roll>
-              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']}><em>{p.a}</em></span>)}
+            >that turn <span class="roll" data-roll style={`--n: ${phrases.length}`}>
+              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']} style={`--i: ${i}`}><em>{p.a}</em></span>)}
             </span></span
           >
           <span
-            >into <span class="roll" data-roll>
-              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']}><em>{p.b}</em>.</span>)}
+            >into <span class="roll" data-roll style={`--n: ${phrases.length}`}>
+              {phrases.map((p, i) => <span class:list={['roll__w', i === 0 && 'is-on']} style={`--i: ${i}`}><em>{p.b}</em>.</span>)}
             </span></span
           >
         </span>
@@ -55,9 +55,7 @@ const first = phrases[0]!;
 </section>
 
 <script>
-  import { initHero } from '../../scripts/hero';
   import { initMeshes, initPlayMark } from '../../scripts/meshes';
-  initHero();
   initMeshes();
   initPlayMark();
 </script>
@@ -129,10 +127,6 @@ const first = phrases[0]!;
     opacity: 0;
     visibility: hidden;
     transform: translateY(130%);
-    transition:
-      transform var(--motion-roll) var(--motion-ease-in-out),
-      opacity var(--motion-roll) var(--motion-ease-in-out),
-      visibility var(--motion-roll) var(--motion-ease-in-out);
   }
 
   .roll__w.is-on {
@@ -141,8 +135,48 @@ const first = phrases[0]!;
     transform: translateY(0);
   }
 
-  .roll__w.is-out {
-    transform: translateY(-130%);
+  /* The roll: phrase i rises in at i x 2.8 s and leaves upward 2.8 s later; the first one is already in, leaves at
+     2.8 s and rises back in after the last, where it stays. Only with JS, as the no-JS view is the still headline. */
+  @media (--motion-ok) {
+    :global(:root.js) .roll__w {
+      animation:
+        roll-in var(--motion-roll) var(--motion-ease-in-out) calc(var(--i) * var(--motion-roll-step)) both,
+        roll-out var(--motion-roll) var(--motion-ease-in-out) calc((var(--i) + 1) * var(--motion-roll-step)) forwards;
+    }
+
+    :global(:root.js) .roll__w:first-child {
+      animation:
+        roll-out var(--motion-roll) var(--motion-ease-in-out) var(--motion-roll-step) forwards,
+        roll-in var(--motion-roll) var(--motion-ease-in-out) calc(var(--n) * var(--motion-roll-step)) forwards;
+    }
+  }
+
+  @keyframes roll-in {
+    from {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(130%);
+    }
+
+    to {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes roll-out {
+    from {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-130%);
+    }
   }
 
   .hero__lead {

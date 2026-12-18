@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
+import bricolage from '../assets/fonts/bricolage-condensed-800.woff2?url';
 ---
 <Base title="Page not found" noindex minimal>
   <!-- "Cut." is the first thing on screen here, so load its tiny subset early and avoid a swap shift. -->
   <link
     slot="head"
     rel="preload"
-    href="/fonts/bricolage-condensed-800.woff2"
+    href={bricolage}
     as="font"
     type="font/woff2"
     crossorigin

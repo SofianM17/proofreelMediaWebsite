@@ -74,7 +74,10 @@ export function mountMesh(canvas: HTMLCanvasElement, o: MeshOptions): void {
     const cols = new Float32Array(18);
     o.colors.forEach((hex, i) => cols.set(hexToRgb(hex), i * 3));
     gl.uniform3fv(gl.getUniformLocation(prog, 'u_colors'), cols);
-    gl.uniform4f(gl.getUniformLocation(prog, 'u_look'), 0.34, 1.16, 0.09, o.seed ?? 1453 % 31);
+    // The grain is drawn at one pixel per CSS pixel (see fit()), so on a denser screen each grain covers several device
+    // pixels; it is toned down (by the square root, as noise averages) so it reads as fine as it did at full density.
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    gl.uniform4f(gl.getUniformLocation(prog, 'u_look'), 0.34, 1.16, 0.09 / Math.sqrt(density), o.seed ?? 1453 % 31);
     gl.uniform2f(gl.getUniformLocation(prog, 'u_pan'), ...(o.pan ?? [0, 0]));
   };
   setup();
@@ -83,11 +86,12 @@ export function mountMesh(canvas: HTMLCanvasElement, o: MeshOptions): void {
   const still = !matchMedia(breakpoints.motionOk).matches;
   const t0 = performance.now() - (o.offset ?? 0) * 1000;
 
-  // The canvas's pixel size, updated by the ResizeObserver below rather than read on every frame.
+  // The canvas's pixel size, updated by the ResizeObserver below rather than read on every frame. It draws at one
+  // pixel per CSS pixel even on high-density screens: the field is soft blobs, so the browser's upscale looks the
+  // same, and it is a quarter of the work per frame on a 2x screen.
   const fit = (cssW: number, cssH: number) => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(cssW * dpr));
-    const h = Math.max(1, Math.round(cssH * dpr));
+    const w = Math.max(1, Math.round(cssW));
+    const h = Math.max(1, Math.round(cssH));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;

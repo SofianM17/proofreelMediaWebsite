@@ -126,17 +126,37 @@ const topics = [...new Set(faq.map((item) => item.topic))] as FaqTopic[];
     transform: none;
   }
 
+  /* The underline is anchored to the selected tab (CSS anchor positioning), so it glides to whichever tab is picked
+     without any measuring. Browsers without anchor positioning get a still underline under the selected tab. */
+  .ftab[aria-selected='true'] {
+    anchor-name: --ftab;
+  }
+
   .ftabs__bar {
     position: absolute;
-    left: 0;
+    position-anchor: --ftab;
+    left: anchor(left);
     bottom: -1px;
-    width: var(--bw, 0);
+    width: anchor-size(width);
     height: var(--border-strong);
     background-color: var(--color-accent-primary);
-    transform: translateX(var(--bl, 0));
     transition:
-      transform var(--motion-slow) var(--motion-ease),
+      left var(--motion-slow) var(--motion-ease),
       width var(--motion-slow) var(--motion-ease);
+  }
+
+  @supports not (anchor-name: --ftab) {
+    .ftabs__bar {
+      display: none;
+    }
+
+    .ftab[aria-selected='true']::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: var(--border-strong);
+      background-color: var(--color-accent-primary);
+    }
   }
 
   /*

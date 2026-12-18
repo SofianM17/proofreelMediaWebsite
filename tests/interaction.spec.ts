@@ -117,20 +117,34 @@ test('plan row is a tab stop only when it scrolls', async ({ page, isMobile }) =
   else await expect(row).not.toHaveAttribute('tabindex', /.*/);
 });
 
-test('phone menu closes on a link tap and on Escape', async ({ page, isMobile }) => {
+test('phone menu closes on a link tap, a tap outside and on Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The menu is the phone layout');
   await page.goto('/');
-  const menu = page.locator('details.menu');
-  await page.getByLabel('Menu').click();
-  await expect(menu).toHaveAttribute('open', '');
+  const toggle = page.getByLabel('Menu');
+  const panel = page.locator('.menu__panel');
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  // The popover's toggle reports itself expanded (read from Chrome's own accessibility tree, which knows popovers).
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const button = nodes.find((n) => n.role?.value === 'button' && n.name?.value === 'Menu');
+  expect(button?.properties?.find((p) => p.name === 'expanded')?.value.value).toBe(true);
   await axe(page, 'Menu open');
+  // Escape closes it and puts focus back on the toggle.
+  await panel.getByRole('link', { name: 'Pricing' }).focus();
   await page.keyboard.press('Escape');
-  await expect(menu).not.toHaveAttribute('open', '');
-  await expect(page.getByLabel('Menu')).toBeFocused();
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
 
-  await page.getByLabel('Menu').click();
-  await page.locator('.menu__panel').getByRole('link', { name: 'Pricing' }).click();
-  await expect(menu).not.toHaveAttribute('open', '');
+  // A tap on the scrim below the header closes it.
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await page.mouse.click(30, 700);
+  await expect(panel).toBeHidden();
+
+  await toggle.click();
+  await panel.getByRole('link', { name: 'Pricing' }).click();
+  await expect(panel).toBeHidden();
 });
 
 test('nav dot follows keyboard focus', async ({ page, isMobile }) => {
@@ -167,17 +181,21 @@ test('Services: D1 with motion, the static row under reduced motion', async ({ p
 });
 
 test('headline settles on the real H1 and keeps one accessible name', async ({ page }) => {
-  // A fake clock, so the full roll below takes no real time.
-  await page.clock.install();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
     'Short videos that turn attention into clients.',
   );
+  const words = page.locator('.hero [data-roll]').first().locator('.roll__w');
   if (!(await reducedMotion(page))) {
-    // One full roll is 4 x 2.8 s; then it stops on the first pair.
-    await page.clock.runFor(11_600);
+    // Mid-roll another phrase shows; then skip to the end of the roll (4 x 2.8 s), which stops on the first pair.
+    await expect(words.nth(1)).toBeVisible({ timeout: 5000 });
+    await page.evaluate(() =>
+      document.querySelectorAll('.roll__w').forEach((w) => w.getAnimations().forEach((a) => a.finish())),
+    );
   }
-  await expect(page.locator('.hero [data-roll]').first().locator('.is-on')).toHaveText('attention');
+  await expect(words.first()).toBeVisible();
+  await expect(words.first()).toHaveText('attention');
+  for (const i of [1, 2, 3]) await expect(words.nth(i)).toBeHidden();
 });
 
 test('footer REC counter runs with motion and is hidden under reduced motion', async ({ page }) => {
