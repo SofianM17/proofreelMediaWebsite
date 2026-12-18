@@ -82,6 +82,13 @@ export function initPlayer(): void {
   const FADE_OUT_MS = 450;
   let fadeNext = false;
   let closing = false;
+  // iPhones ignore writes to volume, so a sound fade there would leave the reel at full volume until the player
+  // finished closing. Where volume can't move, closing pauses the reel at once instead.
+  const canFade = (() => {
+    const v = document.createElement('video');
+    v.volume = 0.5;
+    return v.volume === 0.5;
+  })();
   // One fade at a time per video. A newer fade, or the player closing, ends an older one, so a fade-out that is
   // still running can't leave a video silent the next time it plays (its volume once stuck at 0 across a reopen).
   const fading = new Map<HTMLVideoElement, number>();
@@ -265,7 +272,8 @@ export function initPlayer(): void {
     load(i - 1, near);
     const r = reels[i];
     if (hadFocus) r.play.focus({ preventScroll: true });
-    if (byUser) toggle(r.video);
+    // Not while closing: a reel ending during the fade-out would otherwise start the next one's sound.
+    if (byUser && !closing) toggle(r.video);
     count.textContent = counter(i + 1, total);
     live.textContent = `Reel ${i + 1} of ${total}: ${tiles[i].dataset.reelCaption ?? ''}`;
     steps.forEach((b) => {
@@ -345,7 +353,10 @@ export function initPlayer(): void {
     const finish = () => {
       if (closing) dialog.close();
     };
-    if (v && !v.paused) ramp(v, Math.sqrt(v.volume), 0, FADE_OUT_MS, finish);
+    if (v && !v.paused) {
+      if (canFade) ramp(v, Math.sqrt(v.volume), 0, FADE_OUT_MS, finish);
+      else v.pause();
+    }
     // Closes on time even if the sound's fade never finishes (a paused or throttled frame loop).
     setTimeout(finish, FADE_OUT_MS + 100);
   };

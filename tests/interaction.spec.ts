@@ -401,6 +401,22 @@ test('closing mid-scroll stops the sound and gives the page its scroll back', as
   expect(errors).toEqual([]);
 });
 
+test('where volume is read-only (iPhone), Close silences the reel at once', async ({ page }) => {
+  // iOS ignores writes to volume: emulate that, so the sound can't fade.
+  await page.addInitScript(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'volume', { get: d.get, set() {}, configurable: true });
+  });
+  await page.goto('/');
+  const dialog = await openPlayer(page);
+  const v = dialog.locator('.player__video').first();
+  await expect.poll(() => v.evaluate((el: HTMLVideoElement) => !el.paused), { timeout: 8000 }).toBe(true);
+  await dialog.locator('[data-player-close]').click();
+  // Paused before the player has finished fading out.
+  expect(await v.evaluate((el: HTMLVideoElement) => el.paused || !el.getAttribute('src'))).toBe(true);
+  await expect(dialog).not.toHaveAttribute('open');
+});
+
 test('a volume key after opening with the mouse shows no focus ring in the player', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Mouse and hardware keys are a desktop case');
   await page.goto('/');
